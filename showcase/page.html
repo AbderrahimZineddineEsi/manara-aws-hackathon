@@ -1,0 +1,757 @@
+<title>Dar Al-Oud on AWS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Readex+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: simulator first (diagram, transport, three zone cards, narrative / customer / inbox), then the written record below it. Left aligned. */
+:root{
+  --bg:#edf1ee; --surface:#fbfdfc; --sunk:#e3eae5; --ink:#12231c; --muted:#52665c; --line:#c9d5cd;
+  --dome:#0e6a4d; --on-dome:#ffffff; --brass:#8a5f0c; --flow:#1f63b5;
+  --ok:#1d8047; --ok-bg:#e0f2e6; --warn:#a86800; --warn-bg:#fcefd2; --bad:#bb2f24; --bad-bg:#fbe3df;
+  --display:"Readex Pro","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1512; --surface:#132019; --sunk:#0f1a15; --ink:#e3eee8; --muted:#95aba0; --line:#2b4036;
+  --dome:#55c79d; --on-dome:#08140f; --brass:#e0b254; --flow:#72b4f5;
+  --ok:#55c783; --ok-bg:#143324; --warn:#eab54c; --warn-bg:#352a10; --bad:#f2786b; --bad-bg:#3a1b18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1512; --surface:#132019; --sunk:#0f1a15; --ink:#e3eee8; --muted:#95aba0; --line:#2b4036;
+  --dome:#55c79d; --on-dome:#08140f; --brass:#e0b254; --flow:#72b4f5;
+  --ok:#55c783; --ok-bg:#143324; --warn:#eab54c; --warn-bg:#352a10; --bad:#f2786b; --bad-bg:#3a1b18; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,44px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:600}
+h3{font-size:17px;font-weight:600}
+h4{font-size:14px;font-weight:600}
+p{margin:0}
+a{color:var(--dome)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--flow);outline-offset:2px}
+.lede{color:var(--muted);max-width:68ch}
+header.top{padding-block:28px 14px}
+.titlerow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.titlerow .ar{font-family:var(--display);font-size:clamp(24px,3.4vw,34px);color:var(--brass)}
+header.top .lede{margin-top:8px}
+nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:12}
+nav.jump .wrap{display:flex;gap:4px 20px;overflow-x:auto;padding-block:10px}
+nav.jump a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:500}
+nav.jump a:hover{color:var(--dome)}
+section{padding-block:40px 8px;scroll-margin-top:48px}
+section>.head{display:grid;gap:8px;margin-bottom:18px}
+
+/* scenario picker */
+.picker{display:grid;gap:8px;margin-bottom:14px}
+.pickrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pickrow>span{width:150px;color:var(--muted);font-size:13.5px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 11px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--dome);border-color:var(--dome);color:var(--on-dome);font-weight:600}
+@media (max-width:700px){.pickrow>span{width:100%}}
+
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.statusbar{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.verdict{font-family:var(--display);font-weight:600;border-radius:6px;padding:5px 12px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)} .verdict.warn{background:var(--warn-bg);color:var(--warn)} .verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.stat{font-size:13px;color:var(--muted)} .stat b{display:block;color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+#diagram{display:block;width:100%;min-width:940px;height:auto;font-family:var(--body)}
+.hint{display:none;font-size:12.5px;color:var(--muted);padding:6px 16px 0}
+@media (max-width:980px){.hint{display:block}}
+
+/* svg */
+.frame{fill:none;stroke:var(--line);stroke-width:1.5}
+.azbox{fill:var(--sunk);stroke:var(--line)}
+.azbox.down{fill:var(--bad-bg);stroke:var(--bad);stroke-width:2}
+.subnet{fill:none;stroke:var(--muted);stroke-dasharray:3 4;opacity:.55}
+.lbl{fill:var(--muted);font-size:11.5px}
+.lbl.h{fill:var(--ink);font-size:13px;font-weight:600;font-family:var(--display)}
+.lbl.halo{paint-order:stroke;stroke:var(--sunk);stroke-width:5px;stroke-linejoin:round}
+.lbl.alarm{fill:var(--bad);font-weight:600}
+.node rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+.node .t{fill:var(--ink);font-size:12.5px;font-weight:600}
+.node .s{fill:var(--muted);font-size:11px}
+.node.ok rect{stroke:var(--ok);fill:var(--ok-bg)}
+.node.warn rect{stroke:var(--warn);fill:var(--warn-bg);stroke-width:2.5}
+.node.bad rect{stroke:var(--bad);fill:var(--bad-bg);stroke-width:2.5}
+.node.boot rect{stroke:var(--warn);fill:var(--surface);stroke-width:2;stroke-dasharray:6 4}
+.node.empty rect{fill:none;stroke-dasharray:3 4}
+.node.empty .t,.node.empty .s{fill:var(--muted);font-weight:400}
+.node.hidden{display:none}
+.node.dim{opacity:.5}
+.link{fill:none;stroke:var(--line);stroke-width:1.5}
+.link.off{display:none}
+.link.flow{stroke:var(--flow);stroke-width:2.5;stroke-dasharray:7 6;animation:march .9s linear infinite}
+.link.block{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:3 5}
+.link.alert{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:7 6;animation:march .6s linear infinite}
+.link.sync{stroke:var(--ok);stroke-width:2;stroke-dasharray:4 4;animation:march 1.6s linear infinite}
+@keyframes march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.link{animation:none!important}}
+
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 14px;font-weight:500}
+.btn.main{background:var(--dome);border-color:var(--dome);color:var(--on-dome);font-weight:600;min-width:104px}
+.btn:disabled{opacity:.4;cursor:default}
+.steps{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 9px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.steps button[aria-current="step"]{border-color:var(--dome);background:var(--dome);color:var(--on-dome);font-weight:600}
+.narr{padding:16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.narr .when{color:var(--brass);font-weight:600;font-size:13.5px}
+.narr p{max-width:80ch}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ref{font-size:12.5px;border:1px solid var(--line);background:none;border-radius:5px;padding:2px 8px;color:var(--dome)}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:12px}
+@media (max-width:820px){.three,.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.zone h4{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{font:600 12px var(--body);border-radius:5px;padding:2px 8px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.idle{background:var(--sunk);color:var(--muted)}
+.zone ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:13.5px}
+
+.phone{border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:#fbf8f3;color:#2b1d14;max-width:300px;margin:10px auto 0;font-size:12.5px;min-height:300px;display:flex;flex-direction:column}
+.phone .bar{background:#2b1d14;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:600}
+.phone .url{background:#eee6da;padding:4px 12px;font-size:11px;color:#6d5d50;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.phone .body{padding:12px;flex:1}
+.phone .goods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phone .good{background:#fff;border:1px solid #e8dfd3;border-radius:8px;padding:6px}
+.phone .good img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:5px;display:block;background:#e8dfd3}
+.phone .good b{display:block;line-height:1.25;margin-top:4px;font-size:11.5px}
+.phone .good i{font-style:normal;color:#8a6414;font-weight:600}
+.phone .msg{text-align:center;padding:38px 8px}
+.phone .msg strong{display:block;font-size:17px;margin-bottom:8px}
+.phone .flash{background:#fff4dc;border:1px solid #f0d9a0;border-radius:7px;padding:8px;margin-bottom:8px}
+.caption{font-size:13.5px;color:var(--muted);margin-top:10px}
+
+.inboxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+@media (max-width:560px){.inboxes{grid-template-columns:minmax(0,1fr)}}
+.inbox h4{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+.mail{border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}
+.mail.new{animation:drop .45s ease-out}
+.mail.bad{border-color:var(--bad);background:var(--bad-bg)}
+.mail b{display:block}
+@keyframes drop{from{transform:translateY(-8px);opacity:.2}}
+.quiet{color:var(--muted);font-size:13px;margin-top:10px}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:13px}
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.tablebox table{min-width:620px}
+.tablebox tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* traffic */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.chart{display:block;width:100%;height:auto;min-width:620px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.chart .title{fill:var(--ink);font-size:12.5px;font-weight:600;font-family:var(--display)}
+.chart .series{fill:none;stroke:var(--flow);stroke-width:2}
+.chart .limit{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.chart .cursor{stroke:var(--ink);stroke-width:1;opacity:.5}
+#readout{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:20px;margin-top:6px}
+.note{border:1px solid var(--warn);background:var(--warn-bg);border-radius:10px;padding:12px 14px;margin-top:12px;max-width:none}
+
+/* security chain */
+.chain{display:flex;align-items:stretch;gap:0;margin-bottom:14px}
+.hop{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;flex:1 1 0;min-width:0}
+.gate{flex:.8 1 0;min-width:0;align-self:center;text-align:center;font-size:12.5px;color:var(--flow);font-weight:600;padding:6px}
+.gate::after{content:"";display:block;height:2px;background:var(--flow);margin-top:6px}
+@media (max-width:980px){.chain{flex-direction:column}.hop,.gate{flex:none}.gate::after{width:2px;height:18px;margin:6px auto 0}}
+
+/* decisions */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dec{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.dec summary{cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;list-style:none}
+.dec summary::-webkit-details-marker{display:none}
+.dec .no{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.dec .pick{font-family:var(--display);font-weight:600}
+.dec .over{display:block;color:var(--muted);font-size:13.5px}
+.dec .inner{border-top:1px solid var(--line);padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.dec ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+.dec .rej dt{font-weight:600;margin-top:8px} .dec .rej dd{margin:0;color:var(--muted)}
+.dec .rej{margin:0}
+.dec .still{grid-column:1/-1;font-size:13.5px;border-top:1px dashed var(--line);padding-top:10px}
+@media (max-width:760px){.dec .inner{grid-template-columns:minmax(0,1fr)}.dec summary{grid-template-columns:40px minmax(0,1fr)}.dec summary .pill{grid-column:2;justify-self:start}}
+
+.bars{display:grid;gap:9px;margin-top:10px}
+.bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:13.5px}
+.bar-row .track{height:16px}
+.bar-row .fill{display:block;height:100%;background:var(--flow);border-radius:0 4px 4px 0}
+.bar-row.out{color:var(--muted)} .bar-row.out .fill{background:transparent;border:1px dashed var(--muted)}
+.bar-row .v{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.bar-row{grid-template-columns:minmax(0,1fr) 84px}.bar-row .track{grid-column:1/-1;order:3}}
+.big{font-family:var(--display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+
+ol.seq{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.seq li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding-bottom:12px;position:relative}
+ol.seq li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--dome);color:var(--on-dome);display:grid;place-items:center;font-weight:600;font-size:13px}
+ol.seq li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.open{margin:0;padding-left:20px;display:grid;gap:8px;max-width:80ch}
+footer{padding-block:40px 28px;color:var(--muted);font-size:13px}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="titlerow"><h1>Dar Al-Oud on AWS</h1><span class="ar" lang="ar" dir="rtl">دار العود</span></div>
+  <p class="lede">A family shop in Madinah sells oud, perfume and dates online from one office PC. This is the design that replaces it. Pick an event, play it, and watch what each zone, each alert and each customer goes through. Nothing here is deployed yet; timings are our estimates.</p>
+</div></header>
+
+<nav class="jump" aria-label="Page sections"><div class="wrap">
+  <a href="#sim">Simulator</a><a href="#traffic">Traffic and scaling</a><a href="#security">Security</a><a href="#decisions">Decisions</a><a href="#requirements">Requirements</a><a href="#cost">Cost</a><a href="#cutover">Moving day</a><a href="#open">Open items</a>
+</div></nav>
+
+<main class="wrap">
+<section id="sim">
+  <div class="picker" id="picker"></div>
+  <div class="stage">
+    <div class="statusbar" aria-live="polite">
+      <span class="verdict" id="verdict"></span>
+      <span class="stat">Healthy app servers<b id="stServers"></b></span>
+      <span class="stat">Database<b id="stDb"></b></span>
+      <span class="stat">Confirmed orders<b id="stOrders"></b></span>
+    </div>
+    <p class="hint">Swipe the diagram sideways to see all of it.</p>
+    <div class="scroll"><svg id="diagram" viewBox="0 0 1140 690" role="img" aria-label="Architecture diagram: CloudFront in front of a load balancer, app servers and database across three availability zones"></svg></div>
+    <div class="transport">
+      <button class="btn" id="prev">Back</button>
+      <button class="btn main" id="play">Play</button>
+      <button class="btn" id="next">Next</button>
+      <div class="steps" id="steps"></div>
+    </div>
+    <div class="narr"><span class="when" id="when"></span><h3 id="stepTitle"></h3><p id="stepText"></p><div class="refs" id="refs"></div></div>
+  </div>
+  <div class="three" id="zones"></div>
+  <div class="two">
+    <div class="panel"><h3>What a customer sees</h3><div class="phone" id="phone"></div><p class="caption" id="caption"></p></div>
+    <div class="panel"><h3>Alert emails (Amazon SNS)</h3>
+      <div class="inboxes">
+        <div class="inbox"><h4>Khalid <span class="stat">technical</span></h4><div id="mailK"></div></div>
+        <div class="inbox"><h4>Abu Khalid <span class="stat">owner</span></h4><div id="mailA"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="traffic">
+  <div class="head"><h2>Traffic and scaling</h2>
+  <p class="lede">Choose a peak and the page runs our scaling rule minute by minute: add a server after 5 minutes above 10% CPU, remove one after 5 minutes below 4%, never fewer than 2 or more than 5. It is a model built on a laptop measurement and an assumption that real servers are 3 times slower. It is not a load test.</p></div>
+  <div class="presets" id="presets"></div>
+  <div class="facts" id="trafficFacts"></div>
+  <div class="panel"><div class="scroll"><svg class="chart" id="chart" viewBox="0 0 1000 430" role="img" aria-label="Requests per second, CPU per server and server count over 130 minutes"></svg></div><div id="readout">Point at the chart to read any minute.</div></div>
+  <p class="note" id="trafficNote"></p>
+</section>
+
+<section id="security">
+  <div class="head"><h2>Who can talk to whom</h2><p class="lede">One way in. Each layer accepts traffic only from the layer before it. No server has remote login open.</p></div>
+  <div class="chain">
+    <div class="hop"><h4>Customer</h4><p class="stat">Anywhere in the world</p></div>
+    <div class="gate">HTTPS</div>
+    <div class="hop"><h4>CloudFront</h4><p class="stat">Built-in certificate for its own address</p></div>
+    <div class="gate">HTTP 80, CloudFront address list and secret header</div>
+    <div class="hop"><h4>Load balancer</h4><p class="stat">Public subnets, 3 zones</p></div>
+    <div class="gate">HTTP 80, load balancer only</div>
+    <div class="hop"><h4>App servers</h4><p class="stat">Public subnets, no port 22</p></div>
+    <div class="gate">MySQL 3306, app servers only</div>
+    <div class="hop"><h4>Database</h4><p class="stat">Private subnets, no internet route</p></div>
+  </div>
+  <div class="tablebox"><table>
+    <tr><th>Concern</th><th>How it is handled</th></tr>
+    <tr><td>Passwords and keys</td><td>The database password, session key and admin password are encrypted entries in Parameter Store. Servers read only those, using an IAM role, when they start. No access keys exist in code.</td></tr>
+    <tr><td>Getting onto a server</td><td>Daily work uses logs. Session Manager is available for emergencies and the one-off database load. No SSH and no key files.</td></tr>
+    <tr><td>Outbound traffic</td><td>Left open. Servers need HTTPS to AWS services and to the Python package index.</td></tr>
+    <tr><td>Accepted risk: public app servers</td><td>One wrong security group rule would expose a server. Private servers would need NAT gateways (about $33 a month each, unconfirmed) or extra parts to maintain.</td></tr>
+    <tr><td>Accepted risk: page floods</td><td>Pages are never cached, so a flood reaches the servers. AWS WAF is not on the allowed list. The spending alert warns; it does not block.</td></tr>
+    <tr><td>Accepted limit: one unencrypted hop</td><td>CloudFront to the load balancer is plain HTTP, because there is no certificate or domain for the load balancer under the hackathon rules.</td></tr>
+  </table></div>
+</section>
+
+<section id="decisions">
+  <div class="head"><h2>Decision record</h2><p class="lede">Every choice, what it beat and why. Section numbers match our decisions log. Open any row.</p></div>
+  <div class="filters" id="filters"></div>
+  <div id="decList"></div>
+  <h3 style="margin:26px 0 10px">Services on the menu that we left out</h3>
+  <div class="tablebox"><table>
+    <tr><th>Service</th><th>Why not</th></tr>
+    <tr><td>Lightsail</td><td>No automatic scaling, so it cannot meet the Ramadan requirement.</td></tr>
+    <tr><td>Lambda (to run the store)</td><td>A poor fit for an ordinary Flask app. We use it only for the small photo-refresh job.</td></tr>
+    <tr><td>DynamoDB</td><td>The store speaks MySQL. Switching would mean rewriting it.</td></tr>
+    <tr><td>EBS (for photos)</td><td>Tied to one server in one zone, so photos would be lost or differ between servers.</td></tr>
+    <tr><td>EFS (for photos)</td><td>Every new server would have to mount it, and a failed mount shows broken images while the health check passes.</td></tr>
+    <tr><td>DMS</td><td>Our data copies in seconds, so it would not shorten the switch.</td></tr>
+    <tr><td>Snowball</td><td>Built for terabytes. The database export is 16 KB.</td></tr>
+  </table></div>
+</section>
+
+<section id="requirements">
+  <div class="head"><h2>Requirements coverage</h2><p class="lede">Designed means a decision covers it. Nothing is proven until it is built and tested on build day.</p></div>
+  <div class="tablebox"><table id="reqs"></table></div>
+</section>
+
+<section id="cost">
+  <div class="head"><h2>The money</h2><p class="lede">Today's figures come from the brief. The AWS bill is not priced yet: it will come from the AWS Pricing Calculator once the Region is assigned.</p></div>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <div class="panel"><h3>Today, per year</h3><div class="bars" id="bars"></div><p class="caption">SAR 7,980 a year is in the comparison. The internet line stays on both sides because the shop still needs it. With AWS, Khalid's time should fall from 10 hours a month to about 1 to 2 hours (SAR 600 to 1,200 a year, provisional).</p></div>
+    <div class="panel"><h3>The risk being removed</h3><p class="big">SAR 375 <span class="stat">per hour offline on a peak night</span></p><p class="caption">Last Ramadan a power cut cost two days and about SAR 18,000. We show this as a risk with a price, not as a yearly saving.</p><h4 style="margin-top:16px">Paying for the always-on part</h4><p class="caption">Always on: 2 app servers and the database. Recommendation (provisional): pay On-Demand for 1 to 3 months, running through Ramadan 2027, then commit for 1 year. Savings Plan for the app servers; Database Savings Plan or Reserved Instance for the database. Ramadan extras stay On-Demand.</p></div>
+  </div>
+  <h3 style="margin:22px 0 10px">If the whole Region fails: options compared</h3>
+  <div class="tablebox"><table>
+    <tr><th>Option</th><th>Kept ready elsewhere</th><th>Recovery (estimate)</th><th>Orders lost</th><th class="num">Extra per month (rough)</th></tr>
+    <tr><td>A. Nothing</td><td>Nothing</td><td>Whenever AWS recovers</td><td>Probably none, not guaranteed</td><td class="num">$0</td></tr>
+    <tr><td><span class="pill ok">Chosen</span> B. Data copies</td><td>Backups and photos</td><td>About 1 to 3 hours</td><td>Minutes</td><td class="num">about $1–3</td></tr>
+    <tr><td><span class="pill idle">Offered upgrade</span> C. Running database copy</td><td>Read replica and photos</td><td>About 30 to 60 minutes</td><td>Seconds</td><td class="num">about $15</td></tr>
+    <tr><td>D. Database copy and small app</td><td>C plus a server and load balancer</td><td>About 10 to 20 minutes</td><td>Seconds</td><td class="num">about $40</td></tr>
+    <tr><td>E. Keep the office PC</td><td>Exports outside AWS</td><td>About 1 to 2 hours</td><td>Since the last export</td><td class="num">PC: SAR 1,500+ a year</td></tr>
+  </table></div>
+</section>
+
+<section id="cutover">
+  <div class="head"><h2>Moving day</h2><p class="lede">One-off export and load, with only one side taking orders at any moment. Expected pause: about 5 to 15 minutes, well before Ramadan and Hajj. For the real shop's own domain, how to supply its certificate is still to be checked.</p></div>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <div class="panel"><h3 style="margin-bottom:12px">Days before</h3><ol class="seq">
+      <li><span>Build the whole AWS setup and upload the 30 photos.</span></li>
+      <li><span>Shorten the store address's DNS TTL, so devices pick up the new address in minutes.</span></li>
+      <li><span>Rehearse: export, load into the new database, place a test order, then reload so it disappears.</span></li>
+    </ol></div>
+    <div class="panel"><h3 style="margin-bottom:12px">On the day</h3><ol class="seq">
+      <li><span>Stop the office store and show a "We're moving" page.</span></li>
+      <li><span>Export the office database.</span></li>
+      <li><span>Load it into the new database through Session Manager.</span></li>
+      <li><span>Check product and order counts, pages, photos and the admin page.</span></li>
+      <li><span>Switch the store address to CloudFront.</span></li>
+      <li><span>Keep the page up until the old address expires. Keep the office database untouched.</span></li>
+    </ol></div>
+  </div>
+  <p class="note"><b>Going back.</b> If a check fails before the switch, restart the office store; nothing is lost. If a problem appears after the switch, point the address back and copy the few new orders by hand.</p>
+</section>
+
+<section id="open">
+  <div class="head"><h2>Open items</h2><p class="lede">What is not settled or not proven yet.</p></div>
+  <h3 style="margin-bottom:10px">Gaps found while building this page</h3>
+  <ul class="open">
+    <li>A database-only outage never raises the "store down" email. The health check does not touch the database, so servers still count as healthy and Abu Khalid hears nothing.</li>
+    <li>No alert is decided for a whole-Region failure. An alarm inside the failed Region probably cannot send it.</li>
+    <li>The order email to Abu Khalid (stretch goal 4) has no design yet.</li>
+    <li>By our estimate, a 10 times Ramadan peak never triggers the scaling rule. Showing automatic scaling needs a load test of roughly 70 or more requests per second.</li>
+  </ul>
+  <h3 style="margin:22px 0 10px">Already on our list</h3>
+  <ul class="open">
+    <li>Price everything in the Pricing Calculator: yearly total, On-Demand against commitment, 5 servers for a month, spending limit.</li>
+    <li>Set the target recovery time for a Region failure (time to notice, plus waiting time, plus rebuild).</li>
+    <li>Go through the scaling thresholds again, then adjust them from the load test.</li>
+    <li>Check on real hardware: free memory on t4g.micro, Python on ARM, installation of every pinned package.</li>
+    <li>Decide the optional AI feature: product descriptions in customers' languages, or a log summarizer as a later idea.</li>
+    <li>Ask the organizers: which Region, what counts as a small instance, whether infrastructure-as-code is allowed, whether a second Region may appear in the recovery plan.</li>
+  </ul>
+</section>
+</main>
+<footer><div class="wrap">Dar Al-Oud is the fictional shop in the Manara Cloud Computing Hackathon brief. This page describes a proposed design.</div></footer>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const svg=$("diagram");
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;(parent||svg).appendChild(e);return e}
+
+/* ---------- diagram ---------- */
+const AZ={a:28,b:278,c:528};
+const regionFrame=el("rect",{x:10,y:135,width:990,height:405,rx:14,class:"frame"});
+const regionLbl=el("text",{x:26,y:156,class:"lbl h"},svg,"Our AWS Region");
+const azRects={},azTags={};
+for(const k in AZ){const x=AZ[k];
+  azRects[k]=el("rect",{x,y:218,width:238,height:310,rx:10,class:"azbox"});
+  el("text",{x:x+12,y:238,class:"lbl h"},svg,"Availability Zone "+k.toUpperCase());
+  azTags[k]=el("text",{x:x+226,y:238,class:"lbl alarm","text-anchor":"end"},svg,"");
+  el("rect",{x:x+7,y:246,width:224,height:150,rx:8,class:"subnet"});
+  el("text",{x:x+15,y:262,class:"lbl"},svg,"public subnet");
+  el("rect",{x:x+7,y:412,width:224,height:108,rx:8,class:"subnet"});
+  el("text",{x:x+15,y:428,class:"lbl"},svg,"private subnet");
+}
+el("text",{x:792,y:156,class:"lbl"},svg,"Regional services");
+const drFrame=el("rect",{x:10,y:560,width:990,height:120,rx:14,class:"frame","stroke-dasharray":"8 5"});
+el("text",{x:26,y:582,class:"lbl h"},svg,"Second Region (copies of data only)");
+
+const linkLayer=el("g",{}),nodeLayer=el("g",{});
+const links={},nodes={};
+function link(id,d){links[id]=el("path",{d,class:"link"},linkLayer)}
+function node(id,x,y,w,h,title,sub){
+  const g=el("g",{class:"node"},nodeLayer);el("rect",{x,y,width:w,height:h,rx:8},g);
+  const t=el("text",{x:x+w/2,y:y+h/2-4,"text-anchor":"middle",class:"t"},g,title);
+  const s=el("text",{x:x+w/2,y:y+h/2+14,"text-anchor":"middle",class:"s"},g,sub);
+  nodes[id]={g,t,s,x,y,w,h,title,sub};
+}
+node("cust",20,45,170,62,"Customers","Madinah and abroad");
+node("cf",370,45,240,62,"CloudFront","HTTPS, one address, worldwide");
+node("s3",700,45,160,62,"S3: photos","30 product images");
+node("lam",930,45,170,62,"Lambda","refreshes changed photo");
+node("alb",28,166,738,40,"","");
+nodes.alb.t.setAttribute("y",191);nodes.alb.s.remove();
+const SLOTS=["a1","a2","b1","b2","c1","c2"];
+SLOTS.forEach(id=>{const x=AZ[id[0]]+(id[1]=="1"?14:123);node(id,x,276,101,106,"","")});
+["a","b","c"].forEach(k=>node("db"+k,AZ[k]+28,440,182,66,"",""));
+node("ssm",792,166,190,56,"Parameter Store","encrypted secrets");
+node("cw",792,248,190,56,"CloudWatch alarms","watches everything");
+node("sns",792,330,190,56,"SNS","sends the emails");
+node("budget",792,412,190,52,"AWS Budgets","spending limit");
+node("bak",792,478,190,52,"Database backups","daily + logs, 35 days");
+node("kh",1018,268,112,62,"Khalid","maintains");
+node("ak",1018,356,112,62,"Abu Khalid","owner");
+node("bad",1018,150,112,62,"Attacker","");
+node("office",1018,590,112,74,"Office PC","retired");
+node("drbak",300,596,190,66,"Backup copies","replicated");
+node("drs3",520,596,190,66,"Photo copy","S3 replication");
+node("drapp",40,596,230,66,"Rebuilt store","not running");
+
+link("cu-cf","M190,76 H370");
+link("cf-alb","M490,107 V166");
+link("cf-s3","M610,76 H700");
+link("s3-lam","M860,76 H930");
+link("lam-cf","M1015,45 C1015,4 490,4 490,45");
+SLOTS.forEach(id=>{const n=nodes[id];link("alb-"+id,`M${n.x+n.w/2},206 V276`);link(id+"-db","")});
+link("repl","");
+link("cw-sns","M887,304 V330");
+link("budget-sns","M955,412 V386");
+link("sns-kh","M982,350 C1002,350 998,299 1018,299");
+link("sns-ak","M982,366 C1002,366 998,387 1018,387");
+link("bak-dr","M850,530 V550 H395 V596");
+link("s3-dr","M780,107 V126 H1006 V574 H615 V596");
+link("cf-dr","M400,107 V124 H4 V629 H40");
+link("drbak-app","M300,640 H270");
+link("bad-alb","M1018,170 H1008 V130 H700 V166");
+link("bad-cf","M1018,196 H990 V118 H560 V107");
+link("bad-db","M1018,206 C1000,440 920,545 620,534 H147 V506");
+
+// keep zone headings readable above the traffic lines
+svg.querySelectorAll("text.lbl").forEach(t=>{t.classList.add("halo");svg.appendChild(t)});
+
+const dbx=k=>AZ[k]+119;
+
+/* ---------- state ---------- */
+function base(){return{
+  servers:{a1:"run",b1:"run"}, db:{a:"primary",b:"standby",c:"none"}, azDown:{}, region:false,
+  verdict:["ok","Selling normally"], orders:"All safe", view:"shop", caption:"Browsing works. The cart lives in the customer's browser.",
+  n:{}, l:{}, traffic:true
+}}
+const SRV={run:["ok","App server","running"],boot:["boot","Starting","installing app"],down:["bad","Stopped","no answer"],sick:["warn","App server","cannot reach DB"],crash:["bad","App server","app crashed"],busy:["warn","App server","high CPU"]};
+const DB={primary:["ok","Database primary","takes every query"],standby:["ok","Standby copy","synchronous, waits"],down:["bad","Database","unavailable"],promote:["boot","Standby","being promoted"],none:["empty","No database here","spare subnet"],rebuild:["boot","Standby","being restored"]};
+
+function render(s,fresh){
+  for(const id in nodes){const n=nodes[id];n.g.setAttribute("class","node");n.t.textContent=n.title;if(n.s)n.s.textContent=n.sub}
+  const set=(id,cls,t,sub)=>{const n=nodes[id];n.g.setAttribute("class","node "+(cls||""));if(t!=null)n.t.textContent=t;if(sub!=null&&n.s)n.s.textContent=sub};
+  ["cust","cf","s3","kh","ak"].forEach(i=>set(i,""));
+  set("cf","ok");set("s3","ok");
+  set("alb","ok","Load balancer across all 3 zones: accepts only CloudFront, checks /health");
+  SLOTS.forEach(id=>{const st=s.servers[id];if(st){const d=SRV[st];set(id,d[0],d[1],d[2])}else set(id,"empty","Free slot","")});
+  ["a","b","c"].forEach(k=>{const d=DB[s.db[k]];set("db"+k,d[0],d[1],d[2])});
+  ["bad","office"].forEach(i=>set(i,"hidden"));
+  set("drbak","dim");set("drs3","dim");set("drapp","empty");
+
+  const primary=["a","b","c"].find(k=>s.db[k]=="primary");
+  const standby=["a","b","c"].find(k=>s.db[k]=="standby"||s.db[k]=="rebuild");
+  const L={};
+  for(const id in links)L[id]="";
+  ["lam-cf","cf-dr","bad-alb","bad-cf","bad-db","drbak-app"].forEach(i=>L[i]="off");
+  if(s.traffic){L["cu-cf"]="flow";L["cf-alb"]="flow"}
+  SLOTS.forEach(id=>{
+    const st=s.servers[id],n=nodes[id],tgt=primary||["a","b","c"].find(k=>s.db[k]!="none")||"a";
+    links[id+"-db"].setAttribute("d",`M${n.x+n.w/2},382 C${n.x+n.w/2},412 ${dbx(tgt)},406 ${dbx(tgt)},440`);
+    if(!st){L["alb-"+id]="off";L[id+"-db"]="off";return}
+    const takes=st=="run"||st=="sick"||st=="busy";
+    L["alb-"+id]=takes&&s.traffic?"flow":(st=="boot"?"":"block");
+    if(st=="boot"||st=="down"||st=="crash")L[id+"-db"]="off";
+    else if(st=="sick"||!primary)L[id+"-db"]="block";
+    else L[id+"-db"]=s.traffic?"flow":"";
+  });
+  if(primary&&standby){const p=dbx(primary),q=dbx(standby),dir=q>p?1:-1;
+    links.repl.setAttribute("d",`M${p+91*dir},488 H${q-91*dir}`);L.repl=s.db[standby]=="standby"?"sync":""}
+  else L.repl="off";
+
+  for(const k in azRects){azRects[k].setAttribute("class","azbox"+(s.azDown[k]||s.region?" down":""));azTags[k].textContent=s.region?"down":s.azDown[k]?"zone down":""}
+  regionFrame.style.stroke=s.region?"var(--bad)":"";
+  regionLbl.textContent=s.region?"Our AWS Region: DOWN":"Our AWS Region";
+  if(s.region){["alb","s3","ssm","cw","sns","budget","bak","lam"].forEach(i=>set(i,"bad"));nodes.s3.s.textContent="unreachable";
+    for(const id in L)if(id!="cu-cf"&&L[id]!="off")L[id]=""}
+  for(const id in s.n){const v=s.n[id];set(id,v[0],v[1],v[2])}
+  Object.assign(L,s.l);
+  for(const id in links)links[id].setAttribute("class","link "+L[id]);
+
+  const v=$("verdict");v.className="verdict "+s.verdict[0];v.textContent=s.verdict[1];
+  const healthy=s.region?0:Object.values(s.servers).filter(x=>x=="run"||x=="sick"||x=="busy").length;
+  $("stServers").textContent=healthy+" (min 2, max 5)";
+  $("stDb").textContent=s.region?"Unreachable":primary?"Primary in zone "+primary.toUpperCase()+(s.db[standby]=="standby"?", standby in "+standby.toUpperCase():", no standby yet"):"No primary right now";
+  $("stOrders").textContent=s.orders;
+
+  if(s.stat){$("stServers").textContent=s.stat[0];$("stDb").textContent=s.stat[1]}
+  $("zones").innerHTML=["a","b","c"].map(k=>{
+    if(s.old)return `<div class="panel zone"><h4>Zone ${k.toUpperCase()} <span class="pill idle">Not in use</span></h4><ul><li>Today everything runs on the office PC.</li></ul></div>`;
+    const down=s.azDown[k]||s.region;
+    const sv=SLOTS.filter(i=>i[0]==k&&s.servers[i]).map(i=>s.servers[i]);
+    const items=["Load balancer presence"+(down?": lost":""),
+      sv.length?sv.length+" app server"+(sv.length>1?"s":"")+": "+[...new Set(sv.map(x=>({run:"serving",boot:"starting",down:"stopped",sick:"cannot reach the database",crash:"app crashed",busy:"busy"})[x]))].join(", "):"No app server (subnet is free until needed)",
+      "Database: "+({primary:"primary",standby:"standby copy",down:"unavailable",promote:"standby being promoted",none:"none, subnet ready",rebuild:"standby being restored"})[s.db[k]]];
+    const bad=sv.some(x=>x=="down"||x=="crash")||s.db[k]=="down";
+    const warn=sv.some(x=>x=="boot"||x=="sick"||x=="busy")||s.db[k]=="promote"||s.db[k]=="rebuild";
+    const p=down?["bad","Down"]:bad?["bad","Failure"]:warn?["warn","Changing"]:(sv.length||s.db[k]!="none")?["ok","Working"]:["idle","Standing by"];
+    return `<div class="panel zone"><h4>Zone ${k.toUpperCase()} <span class="pill ${p[0]}">${p[1]}</span></h4><ul>${items.map(i=>"<li>"+i+"</li>").join("")}</ul></div>`}).join("");
+  phone(s.view);$("caption").textContent=s.caption;
+}
+
+/* ---------- customer phone ---------- */
+const GOODS=[["oud-001","Cambodian Oud Oil 3ml",450],["prf-001","Musk Al-Tahara 10ml",45],["dat-001","Ajwa Dates 1kg",120],["gft-001","Pilgrim Gift Box",350]];
+function grid(first,note){return (note?`<div class="flash">${note}</div>`:"")+'<div class="goods">'+GOODS.map((g,i)=>`<div class="good"><img src="img/${g[0]}.jpg" alt="" ${i==0&&first?`style="${first}"`:""}><b>${g[1]}</b><i>SAR ${g[2]}</i></div>`).join("")+"</div>"}
+const msg=(a,b)=>`<div class="msg"><strong>${a}</strong>${b}</div>`;
+const VIEWS={
+  shop:()=>grid(),
+  order:()=>msg("Thank you, your order is confirmed","Paid. It is saved in two zones before this page appeared."),
+  wait:()=>msg("We'll be right back","The store is temporarily unavailable. Please try again in a minute."),
+  mixed:()=>grid("", "Roughly every second click fails: \"We'll be right back\"."),
+  error:()=>msg("Error","The store is not answering."),
+  oldphoto:()=>grid("filter:grayscale(1) opacity(.55)","The first product still shows the old photo."),
+  newphoto:()=>grid("outline:3px solid #b8892a","The new photo is showing."),
+  slow:()=>grid("","Pages are slow. Some requests fail."),
+  moving:()=>msg("We're moving","Back in a few minutes.")
+};
+function phone(v){$("phone").innerHTML=`<div class="bar"><span>Dar Al-Oud</span><span lang="ar">دار العود</span></div><div class="url">https://(store).cloudfront.net</div><div class="body">${VIEWS[v]()}</div>`}
+
+/* ---------- scenarios ---------- */
+const K=(subj,body,bad)=>({to:"k",subj,body,bad});
+const B=(subj,body)=>({to:"b",subj,body,bad:true});
+function step(when,title,text,set,mail){return{when,title,text,set:set||(()=>{}),mail:mail||[]}}
+const wait=s=>{s.verdict=["bad","Pages failing briefly"];s.view="wait";s.caption="Every page reads the database, so every page waits. The cart survives in the browser."};
+const okAgain=(s,t)=>{s.verdict=["ok",t||"Selling normally"];s.view="shop";s.caption="Browsing and ordering work."};
+
+const SC=[
+{g:"Everyday",id:"order",name:"A customer orders",refs:["4","2","7","21"],steps:[
+ step("At rest","Two servers, one database with a twin","Two app servers run in zones A and B. The database primary is in A and a synchronous standby is in B. Zone C has empty subnets that cost nothing."),
+ step("A visitor arrives","One address, HTTPS, nearest edge","The customer connects to CloudFront at a nearby location. Pages are never cached, so CloudFront forwards them to the load balancer, which picks a healthy server.",s=>{s.caption="The product list comes from the database on every visit."}),
+ step("The photos load","Photos never touch our servers","CloudFront fetches each photo from S3 once, keeps it for up to 1 year, and serves it from near the customer. Browsers keep it for 1 hour.",s=>{s.l["cf-s3"]="flow";s.caption="Photos come from a location close to the customer."}),
+ step("Place order","Saved in two zones before the customer hears yes","Checkout is one transaction: reduce stock, write the order, write its items. The primary commits only once the standby in the other zone has it too.",s=>{s.view="order";s.caption="The confirmation appears after both copies are written.";s.n.dba=["ok","Database primary","writing order"];s.l.repl="flow"}),
+ step("Every day","Backups happen with nobody involved","RDS takes a daily backup and keeps change logs for 35 days, so the database can be rebuilt as it was at any moment in that window.",s=>{s.n.bak=["ok","Database backups","taken automatically"];s.l["bak-dr"]="sync";s.n.drbak=["ok","Backup copies","kept in Region 2"]})]},
+
+{g:"Failures",id:"server",name:"Stop one server",refs:["8","20","19","18","24"],steps:[
+ step("Before","Two healthy servers","This is the failure test judges run on the day: pick a server and stop it."),
+ step("0 s","The server in zone A is stopped","Requests it was handling fail. The load balancer finds out at its next health checks.",s=>{s.servers.a1="down";s.verdict=["warn","One server lost"];s.view="mixed";s.caption="A few clicks may fail until the health check notices."}),
+ step("Under a minute (estimate)","All traffic moves to zone B","The load balancer marks the server unhealthy and stops sending to it. The customer keeps their cart: it is in their browser, and every server uses the same secret key.",s=>{okAgain(s,"Still selling on one server")},[K("Possible: health turns red","Only if Beanstalk marks the environment degraded. Abu Khalid is not emailed, because this repairs itself.")]),
+ step("About a minute","A replacement starts on its own","Auto Scaling sees the failed health check and launches a new server. It installs the pinned packages and reads the secrets from Parameter Store.",s=>{s.servers.a1="boot";s.n.ssm=["ok","Parameter Store","read at server start"]}),
+ step("A few minutes (estimate)","Back to two","The new server passes /health and takes traffic. Nobody had to wake up, and no order or photo was lost.",s=>{s.servers.a1="run";delete s.n.ssm;okAgain(s)})]},
+
+{g:"Failures",id:"az",name:"Lose a whole zone",refs:["6","7","8","20","24"],steps:[
+ step("Before","Zone A holds a server and the database primary","This is the harder case: both layers lose something at once."),
+ step("0 s","Zone A goes dark","The app server and the database primary in A disappear together.",s=>{s.azDown.a=true;s.servers.a1="down";s.db.a="down";s.db.b="standby";wait(s);s.orders="Confirmed ones are in B";s.n.dbb=["ok","Standby copy","holds every order"]}),
+ step("Seconds later","The standby in B takes over","RDS promotes it automatically. The server in B stays healthy because its health check ignores the database, so it is not thrown away. An unfinished checkout is rolled back cleanly.",s=>{delete s.n.dbb;s.db.b="promote";s.n.cw=["warn","CloudWatch alarms","errors + DB event"];s.l["cw-sns"]="alert";s.l["sns-kh"]="alert"},[K("Database failover","RDS reports a failover."),K("Many error pages","5xx responses are above the limit.")]),
+ step("About 1–2 minutes (estimate)","Orders work again","The server opens a new database connection for each request, so the next click reaches the new primary. The customer presses Place order again.",s=>{s.db.b="primary";okAgain(s,"Selling again");s.orders="No confirmed order lost";s.l["cw-sns"]="";s.l["sns-kh"]="";delete s.n.cw}),
+ step("Next","A replacement server starts in zone C","Auto Scaling restores the minimum of two. The third zone, free until now, gives it somewhere to go.",s=>{delete s.servers.a1;s.servers.c1="boot"}),
+ step("A few minutes (estimate)","Two zones serving again","Servers now run in B and C. The database runs in B; RDS has to restore a standby before it is protected twice again (timing not confirmed).",s=>{s.servers.c1="run";s.verdict=["ok","Selling normally"]})]},
+
+{g:"Failures",id:"deep",name:"Why the health check is shallow",refs:["20","7"],steps:[
+ step("The rejected design","Suppose the health check also tested the database","We did not choose this. This is what it would do during an ordinary database failover."),
+ step("0 s","The database primary fails","Every server now fails the deeper check at the same moment.",s=>{s.db.a="down";s.servers={a1:"crash",b1:"crash"};s.n.a1=["bad","Unhealthy","check hits DB"];s.n.b1=["bad","Unhealthy","check hits DB"];wait(s)}),
+ step("About 1–2 minutes","The database is back, the servers are not","Auto Scaling is replacing every server. The new database primary is ready, but nothing healthy can use it.",s=>{s.db={a:"rebuild",b:"primary",c:"none"};s.servers={a1:"boot",b1:"boot"};delete s.n.a1;delete s.n.b1;s.caption="A short pause has turned into a longer outage."}),
+ step("With our shallow check","The same failure, our design","Servers stay in place. The store works the moment the standby is promoted. Alarms, not the health check, tell Khalid the database failed over.",s=>{s.servers={a1:"run",b1:"run"};okAgain(s,"Selling as soon as the database is back");s.orders="No confirmed order lost"},[K("Database failover","This alarm covers what the shallow check does not.")])]},
+
+{g:"Failures",id:"sick",name:"One server loses the database",refs:["20","19","24","11"],steps:[
+ step("Before","Both servers healthy","A wrong setting during a deploy could leave one server unable to reach the database."),
+ step("0 s","Server B cannot reach the database","It still answers /health, so it keeps receiving customers. This is the known weakness of the shallow check.",s=>{s.servers.b1="sick";s.verdict=["warn","Errors for some customers"];s.view="mixed";s.caption="Customers sent to the bad server see errors."}),
+ step("After the alarm period","The error alarm emails Khalid","The 5xx alarm exists to cover exactly this case.",s=>{s.n.cw=["warn","CloudWatch alarms","too many 5xx"];s.l["cw-sns"]="alert";s.l["sns-kh"]="alert"},[K("Many error pages","5xx responses are above the limit.")]),
+ step("Khalid acts","Terminate it, a fresh one replaces it","If the cause is a wrong stored value, the new server would be broken too: Khalid fixes the value and restarts instead.",s=>{s.servers.b1="boot";delete s.n.cw;s.l["cw-sns"]="";s.l["sns-kh"]="";okAgain(s,"Selling on one server")}),
+ step("A few minutes","Fixed","Both servers serve again.",s=>{s.servers.b1="run";s.verdict=["ok","Selling normally"]})]},
+
+{g:"Failures",id:"allbad",name:"The app crashes everywhere",refs:["24","1"],steps:[
+ step("Before","Khalid ships a change","Beanstalk has rolling deploys and one-click rollback. Suppose a fault still reaches every server."),
+ step("0 s","No healthy server is left","The load balancer has nowhere good to send customers. Nothing automatic can fix a bug.",s=>{s.servers={a1:"crash",b1:"crash"};s.verdict=["bad","Store down"];s.view="error";s.caption="The store is unavailable until a person acts."}),
+ step("After the alarm period","Both of them are emailed","Healthy servers equals zero is the one outage Abu Khalid hears about. If Khalid is unreachable, Abu Khalid calls the trusted person Khalid named in advance.",s=>{s.n.cw=["bad","CloudWatch alarms","0 healthy servers"];s.l["cw-sns"]="alert";s.l["sns-kh"]="alert";s.l["sns-ak"]="alert"},[B("STORE DOWN","No healthy server behind the load balancer."),K("Store health red","Beanstalk reports Severe.")]),
+ step("Khalid rolls back","One click returns the previous version","The servers pass the health check again.",s=>{s.servers={a1:"run",b1:"run"};delete s.n.cw;s.l["cw-sns"]="";s.l["sns-kh"]="";s.l["sns-ak"]="";okAgain(s)})]},
+
+{g:"Failures",id:"region",name:"Lose the whole Region",refs:["9"],steps:[
+ step("Before","Copies leave the Region continuously","Database backups and photos are copied to a second Region. This is planned for the real shop and presented, not built, in the hackathon.",s=>{s.n.drbak=["ok","Backup copies","replicated"];s.n.drs3=["ok","Photo copy","replicated"];s.l["bak-dr"]="sync";s.l["s3-dr"]="sync"}),
+ step("0","Everything in our Region fails","Servers, load balancer, both database copies and the photo bucket. CloudFront is global, so the store's address survives.",s=>{s.region=true;s.servers={a1:"down",b1:"down"};s.db={a:"down",b:"down",c:"none"};s.traffic=false;s.l["cu-cf"]="flow";s.l["cf-alb"]="block";s.l["bak-dr"]="";s.l["s3-dr"]="";s.verdict=["bad","Store down"];s.view="error";s.orders="Last few minutes at risk";s.caption="The address answers, but there is nothing behind it."}),
+ step("Time to notice, then wait","Khalid follows a written rule","The guide says when to start: the store has been down for a set time and AWS reports a Region problem. Open question: which alert reaches him, since our alarms live in the failed Region.",s=>{s.n.kh=["warn","Khalid","reads the guide"]}),
+ step("About 1–3 hours (estimate)","He rebuilds from the copies","Restore the database from the replicated backups, create the app environment, recreate the secrets, use the photo copy. The guide is practised once a year before Ramadan.",s=>{s.n.drapp=["boot","Rebuilding store","by hand, from guide"];s.l["drbak-app"]="flow"}),
+ step("Recovered","CloudFront is pointed at the new copy","Customers use the same address. No DNS change is needed.",s=>{s.n.drapp=["ok","Rebuilt store","taking orders"];s.stat=["Rebuilt in Region 2","Restored from backups"];s.l["cf-alb"]="";s.l["cf-dr"]="flow";s.l["drbak-app"]="";delete s.n.kh;okAgain(s,"Selling from the second Region");s.orders="Minutes of orders lost"})]},
+
+{g:"Failures",id:"office",name:"Office power cut",refs:["10","25"],steps:[
+ step("Last Ramadan","One PC, one socket","The office PC ran the app, database and photos. A power cut took the store offline for two days, about SAR 18,000 in lost sales.",s=>{s.traffic=false;s.servers={};s.db={a:"none",b:"none",c:"none"};s.n.office=["bad","Office PC","no power"];s.n.cf=["dim"];s.n.alb=["dim","Not built yet"];s.old=true;s.stat=["None: one office PC","On the same PC"];s.verdict=["bad","Offline for 2 days"];s.view="error";s.orders="No new orders";s.caption="Customers abroad see nothing."}),
+ step("With this design","The same power cut changes nothing online","The store no longer depends on anything in the shop. The family can lose electricity and still sell.",s=>{Object.assign(s,base());s.n.office=["bad","Office PC","no power"]})]},
+
+{g:"Photos and data",id:"photo",name:"Khalid replaces a photo",refs:["22","2"],steps:[
+ step("Before","The old photo is cached worldwide","CloudFront may keep a photo for up to 1 year.",s=>{s.view="oldphoto";s.caption="Cached copy of the old photo."}),
+ step("Upload","Khalid uploads the new file with the same name","No database command and no server work: he drags it into S3.",s=>{s.view="oldphoto";s.n.kh=["ok","Khalid","uploads photo"];s.n.s3=["ok","S3: photos","new file received"]}),
+ step("Automatically","The upload triggers a Lambda","It tells CloudFront to drop its copy of that one photo.",s=>{s.view="oldphoto";s.l["s3-lam"]="flow";s.l["lam-cf"]="flow";s.n.lam=["ok","Lambda","clearing the cache"]}),
+ step("Within minutes","New visitors see the new photo","Returning visitors see it within 1 hour, when their browser copy expires.",s=>{s.view="newphoto";s.l["cf-s3"]="flow";s.caption="New visitors see the change within minutes."})]},
+
+{g:"Photos and data",id:"lamfail",name:"The photo refresh fails",refs:["22","24"],steps:[
+ step("Upload","A new photo is uploaded","The Lambda should refresh CloudFront.",s=>{s.view="oldphoto";s.l["s3-lam"]="flow"}),
+ step("It fails","The old photo stays","Without a warning it could stay up to a year. Orders and pages are unaffected.",s=>{s.view="oldphoto";s.n.lam=["bad","Lambda","error"];s.caption="Only the photo is stale."}),
+ step("Alarm","Khalid is told","The alarm on Lambda errors is what makes the long cache acceptable.",s=>{s.view="oldphoto";s.n.cw=["warn","CloudWatch alarms","Lambda errors"];s.l["cw-sns"]="alert";s.l["sns-kh"]="alert"},[K("Photo refresh failed","Clear the cached photo by hand.")]),
+ step("By hand","Khalid clears that photo in CloudFront","The new one appears.",s=>{s.view="newphoto";delete s.n.cw;s.l["cw-sns"]="";s.l["sns-kh"]="";s.caption="Fixed."})]},
+
+{g:"Photos and data",id:"restore",name:"An order is deleted by mistake",refs:["21"],steps:[
+ step("Day 0","An order disappears","The standby copies the deletion instantly. A second copy protects against failure, not against mistakes.",s=>{s.n.dba=["warn","Database primary","order deleted"];s.n.dbb=["warn","Standby copy","deleted here too"];s.orders="One order missing"}),
+ step("Up to 5 weeks later","The customer complains","International shipping takes 2 to 4 weeks, so this is how long a mistake can hide.",s=>{s.n.dba=["warn","Database primary","order missing"];s.orders="One order missing"}),
+ step("Restore","Rebuild the database as it was","Point-in-time restore creates a new, separate database from any second in the last 35 days. The live one is not overwritten, and the lost order is recovered from the copy.",s=>{s.n.bak=["ok","Database backups","restoring a copy"];s.n.dbc=["boot","Restored copy","as it was then"];s.orders="Recoverable"})]},
+
+{g:"Attacks",id:"around",name:"Going around the front door",refs:["17","4","16","11"],steps:[
+ step("Direct to the load balancer","Dropped before it arrives","The load balancer only admits CloudFront's published address list. Dropped traffic is not billed as load balancer usage.",s=>{s.n.bad=["bad","Attacker","direct request"];s.l["bad-alb"]="block";s.caption="Real customers notice nothing."}),
+ step("From their own CloudFront","Rejected for lacking the secret header","Their request passes the address list, because it also comes from CloudFront, but it does not carry our secret header.",s=>{s.n.bad=["bad","Attacker","own CloudFront"];s.l["bad-alb"]="block";s.n.alb=["warn","Load balancer: secret header missing, request rejected"]}),
+ step("At the database or a server","There is no door","The database sits in private subnets with no internet route and accepts only the app servers. No server has SSH open.",s=>{s.n.bad=["bad","Attacker","tries DB and SSH"];s.l["bad-db"]="block"})]},
+
+{g:"Attacks",id:"flood",name:"A bot floods the pages",refs:["8","14","24","13"],steps:[
+ step("0","Thousands of page requests through CloudFront","Network floods are absorbed by AWS Shield Standard and photo floods by the cache. Page requests are not cached, so they reach the servers.",s=>{s.n.bad=["bad","Bots","page flood"];s.l["bad-cf"]="flow";s.servers={a1:"busy",b1:"busy"};s.verdict=["warn","Under load"];s.view="slow";s.caption="Real customers share the servers with bots."}),
+ step("About 10 minutes","Servers scale to the maximum of 5","Auto Scaling adds servers one at a time. Five servers with 5 workers each use at most 25 of about 60 database connections.",s=>{s.servers={a1:"busy",a2:"run",b1:"busy",b2:"run",c1:"run"}}),
+ step("Spending limit passed","Both are emailed","The budget alert warns; it does not stop traffic.",s=>{s.n.budget=["warn","AWS Budgets","limit passed"];s.l["budget-sns"]="alert";s.l["sns-kh"]="alert";s.l["sns-ak"]="alert"},[B("Spending limit passed","Could be a flood or a bug. Khalid should look.")]),
+ step("What we cannot do","An accepted risk, stated openly","Blocking bots by rate needs AWS WAF, which is not on the allowed list. For the real shop we recommend adding it.",s=>{s.l["budget-sns"]="";s.l["sns-kh"]="";s.l["sns-ak"]=""})]}
+];
+
+let sc=SC[0],at=0,timer=null,shown=0;
+function build(i){const s=base();for(let j=0;j<=i;j++)sc.steps[j].set(s);return s}
+function show(i){
+  at=i;const st=sc.steps[i],s=build(i);render(s);
+  $("when").textContent=st.when;$("stepTitle").textContent=st.title;$("stepText").textContent=st.text;
+  $("refs").innerHTML=sc.refs.map(r=>`<button class="ref" data-ref="${r}">Decision §${r}</button>`).join("");
+  $("steps").innerHTML=sc.steps.map((x,j)=>`<button data-i="${j}" ${j==i?'aria-current="step"':""} aria-label="Step ${j+1}: ${x.title}">${j+1}</button>`).join("");
+  const mails=[];for(let j=0;j<=i;j++)sc.steps[j].mail.forEach(m=>mails.push({...m,fresh:j==i}));
+  const card=m=>`<div class="mail ${m.bad?"bad":""} ${m.fresh?"new":""}"><b>${m.subj}</b>${m.body}</div>`;
+  $("mailK").innerHTML=mails.map(card).reverse().join("")||'<p class="quiet">No email at this point.</p>';
+  $("mailA").innerHTML=mails.filter(m=>m.to=="b").map(card).reverse().join("")||'<p class="quiet">No email. He only hears about a full outage or overspending.</p>';
+  $("prev").disabled=i==0;$("next").disabled=i==sc.steps.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+function choose(id){stop();sc=SC.find(x=>x.id==id);document.querySelectorAll("#picker .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.id==id));show(0)}
+$("picker").innerHTML=[...new Set(SC.map(x=>x.g))].map(g=>`<div class="pickrow"><span>${g}</span>${SC.filter(x=>x.g==g).map(x=>`<button class="chip" data-id="${x.id}" aria-pressed="false">${x.name}</button>`).join("")}</div>`).join("");
+$("picker").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)choose(c.dataset.id)});
+$("prev").onclick=()=>{stop();if(at>0)show(at-1)};
+$("next").onclick=()=>{stop();if(at<sc.steps.length-1)show(at+1)};
+$("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stop();show(+b.dataset.i)}});
+$("play").onclick=()=>{if(timer){stop();return}if(at==sc.steps.length-1)show(0);else show(at+1);$("play").textContent="Pause";
+  if(at==sc.steps.length-1){stop();return}
+  timer=setInterval(()=>{show(at+1);if(at==sc.steps.length-1)stop()},5000)};
+
+/* ---------- traffic model ---------- */
+const PRE=[["Normal day",.2],["Ramadan peak, our estimate",1.7],["10× that estimate",17],["Load test",150],["Beyond the maximum",250]];
+let sim=[];
+function run(peak){
+  const out=[];let up=2,boot=[],hi=0,lo=0,cool=0;
+  for(let m=0;m<=130;m++){
+    boot=boot.map(x=>x-1);up+=boot.filter(x=>x<=0).length;boot=boot.filter(x=>x>0);
+    const f=m<10?0:m<40?(m-10)/30:m<80?1:m<100?(100-m)/20:0;
+    const load=.2+(Math.max(peak,.2)-.2)*f, cpu=Math.min(100,load/up*.3);
+    hi=cpu>10?hi+1:0;lo=cpu<4?lo+1:0;if(cool>0)cool--;
+    out.push({m,load,cpu,up,boot:boot.length});
+    if(hi>=5&&!cool&&up+boot.length<5){boot.push(4);cool=6;hi=0}
+    else if(lo>=5&&!cool&&up>2&&!boot.length){up--;cool=6;lo=0}
+  }
+  return out;
+}
+const chart=$("chart");
+const X=m=>54+m/130*930;
+function drawChart(){
+  chart.innerHTML="";
+  const panels=[["Requests per second, whole store","load",Math.max(2,Math.ceil(Math.max(...sim.map(d=>d.load))*1.15)),18,[]],
+    ["CPU per server, %","cpu",Math.max(15,Math.ceil(Math.max(...sim.map(d=>d.cpu))/5)*5),158,[[10,"add above 10%"],[4,"remove below 4%"]]],
+    ["App servers serving","up",5,298,[]]];
+  panels.forEach(([title,key,max,top,lim])=>{
+    const h=96,y=v=>top+14+h-v/max*h;
+    el("text",{x:54,y:top,class:"title"},chart,title);
+    const ticks=key=="up"?[0,2,5]:[0,max/2,max];
+    ticks.forEach(t=>{el("line",{x1:54,x2:984,y1:y(t),y2:y(t),class:"grid"},chart);el("text",{x:46,y:y(t)+4,"text-anchor":"end",class:"axis"},chart,+t.toFixed(1))});
+    lim.forEach(([v,t])=>{el("line",{x1:54,x2:984,y1:y(v),y2:y(v),class:"limit"},chart);el("text",{x:984,y:y(v)-4,"text-anchor":"end",class:"axis"},chart,t)});
+    let d="";sim.forEach((p,i)=>{if(!i)d+=`M${X(p.m)},${y(p[key])}`;else if(key=="up")d+=`H${X(p.m)}V${y(p[key])}`;else d+=`L${X(p.m)},${y(p[key])}`});
+    el("path",{d,class:"series"},chart);
+  });
+  [0,20,40,60,80,100,120].forEach(m=>el("text",{x:X(m),y:426,"text-anchor":"middle",class:"axis"},chart,"min "+m));
+  const cur=el("line",{x1:-9,x2:-9,y1:24,y2:408,class:"cursor",id:"cursor"},chart);
+}
+chart.addEventListener("pointermove",e=>{
+  const r=chart.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1000,m=Math.round((x-54)/930*130);
+  if(m<0||m>130)return;const d=sim[m],c=$("cursor");c.setAttribute("x1",X(m));c.setAttribute("x2",X(m));
+  $("readout").textContent=`Minute ${m}: ${d.load.toFixed(1)} requests/s, ${d.cpu.toFixed(2)}% CPU per server, ${d.up} serving${d.boot?", "+d.boot+" starting":""}`;
+});
+function traffic(i){
+  const [name,peak]=PRE[i];sim=run(peak);drawChart();
+  document.querySelectorAll("#presets .chip").forEach((c,j)=>c.setAttribute("aria-pressed",i==j));
+  const most=Math.max(...sim.map(d=>d.up)),first=sim.find(d=>d.up>2),cpu=Math.max(...sim.map(d=>d.cpu)),end=sim[130].up;
+  const f=(a,b)=>`<div class="panel stat">${a}<b>${b}</b></div>`;
+  $("trafficFacts").innerHTML=f("Peak load",peak+" requests/s")+f("Highest CPU per server",cpu.toFixed(cpu<1?2:1)+"%")+f("Most servers",most+" of 5")+f("First extra server",first?"minute "+first.m:"never needed")+f("Database connections",most*5+" of about 60")+f("Servers at the end",end);
+  $("trafficNote").textContent=
+    most==2?"No server is added. The two that always run already cover this load many times over, including the estimated Ramadan peak.":
+    most<5?`The rule adds servers about ${first.m-10} minutes into the climb and removes them after the peak.`:
+    cpu>0&&sim[75].cpu>10?"All 5 servers run and stay above 10% CPU. They keep working on burst credit that is charged extra. Whether the database copes at this load has not been measured.":
+    "The rule climbs to 5 servers, then steps back down to 2 once the peak passes, so the shop stops paying for the extra ones.";
+}
+$("presets").innerHTML=PRE.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join("");
+$("presets").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)traffic(+c.dataset.i)});
+
+/* ---------- decisions ---------- */
+const S={ok:["ok","Settled"],prov:["warn","Provisional"],rev:["bad","To revisit"],open:["idle","Open"]};
+const D=[
+["1","Compute","Elastic Beanstalk runs the store","instead of EC2 and Auto Scaling wired by hand","ok",["Updates are safer: rolling deploys and one-click rollback.","Less hand-built wiring that can fail exactly when scaling starts.","One page for health, logs and deploys suits a small team."],[["EC2 + Auto Scaling","Same servers, cost and uptime, but more for Khalid to build and maintain."],["Lightsail, Lambda","No autoscaling; poor fit for a Flask app."]],"The database is created separately, so deleting the app environment never deletes data."],
+["2","Data","Photos in S3, served through CloudFront","instead of EFS","ok",["A new server has nothing extra to mount, so nothing extra to fail.","Khalid adds a photo by uploading it in the console.","A photo problem can only break photos.","Customers abroad load them from nearby."],[["EFS","Needs mounting on every server; a failed mount shows broken images unnoticed."],["Health-checking a photo","An EFS problem would then take the whole store down."],["EBS","Tied to one server and zone."]]],
+["3","Migration","One-off export and load","instead of AWS DMS","ok",["The data copies in seconds, so DMS saves no time.","No open port or VPN into the office, no binary-log changes.","Khalid already runs mysqldump."],[["DMS","Shortens the freeze only when copying is slow."],["Both stores selling during the move","Two databases would collide on order numbers and stock."]]],
+["4","Network","CloudFront in front of a locked load balancer","instead of the load balancer alone","ok",["The only way to offer HTTPS without ACM, Route 53 or a domain.","Already used for photos, so customers get one address.","Little extra cost at this size."],[["Load balancer alone","No trusted certificate possible for its Amazon address."],["Self-signed certificate","Browsers would warn customers."]],"Pages are never cached. The hop from CloudFront to the load balancer is plain HTTP, and the address is not branded."],
+["5","Cost","Pay On-Demand first, commit after 1–3 months","instead of committing on day one","prov",["Abu Khalid sees the store working before a year-long commitment.","Ramadan 2027 tests the sizes under real load first.","Committing too high is the costly mistake; a second plan can be added later."],[["Commit immediately","Risks paying all year for the wrong amount."]],"Confirm with Pricing Calculator figures."],
+["6","Resilience","Subnets in 3 availability zones","instead of 2","ok",["Subnets are free.","If one zone fails and another is short of capacity, replacements still have a place to start."],[["A server in every zone","Raises the always-on app cost by about half."]]],
+["7","Resilience","Multi-AZ database with one standby","instead of single-zone or a three-node cluster","ok",["Failover is automatic: nobody has to act at 2 AM.","No confirmed order is lost.","Customers lose a short pause, not their cart."],[["Single zone","Needs a person to restore, and loses recent orders."],["Multi-AZ cluster","Its readable copies need code changes, and three instances are paid every hour."]],"Customers do see errors during a failover. How long it lasts is not confirmed on an AWS page."],
+["8","Compute","At least 2 app servers, at most 5","instead of a minimum of 3","prov",["Two survive one failure and repair themselves.","One small server already carries the estimated peak.","A third could not save the store if both database zones failed."],[["Minimum 3","About half as much again in always-on cost for no needed capacity."]],"The maximum of 5 is to be confirmed by the load test and worst-case pricing."],
+["9","Resilience","Copy data to a second Region, rebuild by hand","instead of doing nothing or running a second site","prov",["Data survives the worst case for about $1–3 a month.","A running database copy costs more every year than the downtime it saves.","Khalid rebuilds from a guide practised yearly."],[["Keep the office PC as fallback","Costs more and brings back today's weaknesses."],["Both Regions selling","Needs a code change."]],"Target recovery time is not set yet."],
+["10","Migration","Replatform","instead of Rehost","ok",["The store's code is not changed.","Managed services take patching, backups and failover off Khalid."],[["Rehost","Leaves all that upkeep with Khalid."],["Refactor","The rules forbid rewriting the store."]]],
+["10","Compute","t4g.micro for the app and the database","instead of small sizes, or t3","prov",["Measured on a laptop: about 104 MB of memory and 2 ms of CPU per request.","The estimated peak is far below the free CPU baseline.","t4g costs less than t3."],[["One size up","Doubles always-on cost for capacity we do not need."]],"If anything fails on ARM, switch to t3.micro, the same size. Not yet tested on AWS."],
+["11","Security","Read logs; Session Manager only in emergencies","instead of SSH or a bastion","ok",["No port 22 and no key files to lose.","Nobody hand-patches servers that will be replaced anyway."],[["No shell at all","Too slow to debug on build day."],["SSH","Breaks the no-remote-login requirement."]]],
+["12","Extras","Optional AI feature","product descriptions or a log summarizer","open",["The store already has a table for translated descriptions that appears once filled."],[["Log summarizer","Helps Khalid, not customers, so it likely earns no bonus."]],"Not decided. No model chosen yet."],
+["13","Compute","gunicorn from a Procfile, 5 workers","instead of Beanstalk defaults or 2 workers","ok",["The same command runs on Khalid's laptop and on AWS.","No hidden defaults.","5 workers fit memory (about 190 MB) and connections (25 of about 60)."],[["Development server","One process; not meant for production."],["Threads","No gain at this load."]]],
+["14","Compute","Scale on average CPU: add fast, remove slowly","instead of request count, network or response time","rev",["CPU is what actually runs out on a small server.","Late scale-up loses sales; late scale-down costs cents."],[["Request count","Needs load-test numbers and misses expensive requests."],["Network out","Photos do not pass through the servers."],["Response time","A slow database would add servers that cannot help."]],"Thresholds (10% up, 4% down) get reviewed and load-tested."],
+["15","Compute","React to load during Ramadan","instead of scheduling extra servers","ok",["The two always-on servers already exceed the estimated peak.","A schedule must be re-dated every year and fails silently if forgotten.","Traffic rises over an evening, so a 10-minute lag is harmless."],[["Scheduled capacity","Revisit only if real data shows sudden spikes."]]],
+["16","Network","App servers public, database private","instead of private servers behind NAT","ok",["Private servers would need paid NAT gateways or extra parts to maintain.","Security groups, not subnets, decide who may connect.","The servers hold no data."],[["NAT gateways","About $33 a month each (unconfirmed)."],["NAT instance or endpoints","More upkeep, new points of failure."]],"Residual risk: one wrong rule exposes the servers."],
+["17","Security","Each layer admits only the layer before","with the address list and secret header at the front","ok",["Other traffic is dropped before it can be billed.","The header stops other people's CloudFront distributions.","The database is never made public, even for loading."],[["Header only","The load balancer would still handle every stray request."],["Temporary public database rule","Breaks a must-have while open."]]],
+["18","Compute","Plain app bundle with every package pinned","instead of a custom server image","ok",["No manual build step on each deploy.","Every server gets the same versions."],[["Custom image","Brings back operating-system patching."],["Packages inside the zip","An easy step to get wrong."]],"A package-index outage exactly at server start is an accepted rare risk."],
+["19","Security","Secrets in Parameter Store","instead of plain environment settings","ok",["Secrets stay off the settings page, screenshots, zips and git.","Reading them needs its own permission."],[["Plain properties","Readable where Khalid works every day."]],"A wrong setup fails quietly, so check after the first deploy."],
+["20","Resilience","Shallow health check plus alarms","instead of checking the database","ok",["A database blip never causes every server to be replaced.","A database problem is not a server problem."],[["Deep check","Turns a short failover into a longer outage."],["Deep check, slower threshold","Same problem for any longer outage."]],"Depends on the error alarm and the database alarm."],
+["21","Data","Keep backups for 35 days","the longest RDS allows","ok",["A deleted order may surface only after 2–4 weeks of shipping and a complaint.","The data is tiny, so the cost is about nothing."],[["Shorter window","Could expire before anyone notices."]]],
+["22","Data","Long photo cache with automatic refresh","instead of short caches or new file names","ok",["Faster abroad.","Khalid just uploads a file with the same name.","Changes show within minutes, at most an hour."],[["1-hour cache","More slow first loads abroad."],["Manual refresh","One forgotten step leaves an old photo for long."],["New file names","Needs a hand-written database command."]],"Depends on an alarm when the refresh fails."],
+["23","Migration","Minutes of downtime, rehearsed, with a moving page","instead of near zero or a window of hours","ok",["At most about SAR 30–95 of sales even at peak rate.","No order can land in the old database."],[["Near zero","Needs a forwarding proxy for a few minutes saved."],["Leave the old store running","Orders split between two databases."]],"The sequence is still to be reviewed."],
+["24","Operations","Email alerts through SNS, to the right person","instead of everything to everyone","ok",["Abu Khalid gets only a full outage and overspending.","Khalid gets technical alerts: health, errors, database events, photo refresh."],[["All to both","False alarms during deploys teach the owner to ignore them."],["All to Khalid","No backup if he is unavailable."]],"Thresholds and the budget limit are set later."],
+["25","Cost","Compare honestly","count only what the move really changes","ok",["PC and electricity are savings.","Khalid's time drops but does not vanish.","Downtime is shown as a priced risk."],[["Count the internet line","The shop keeps paying it."],["Claim SAR 18,000 saved","It happened once."]]]
+];
+const list=$("decList");
+function decisions(area){
+  list.innerHTML=D.filter(d=>area=="All"||d[1]==area).map(d=>`<details class="dec" data-n="${d[0]}"><summary><span class="no">§${d[0]}</span><span><span class="pick">${d[2]}</span><span class="over">${d[3]}</span></span><span class="pill ${S[d[4]][0]}">${S[d[4]][1]}</span></summary><div class="inner"><div><h4>Why</h4><ul>${d[5].map(x=>"<li>"+x+"</li>").join("")}</ul></div><div><h4>What we rejected</h4><dl class="rej">${d[6].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl></div>${d[7]?`<p class="still">${d[7]}</p>`:""}</div></details>`).join("");
+  document.querySelectorAll("#filters .chip").forEach(c=>c.setAttribute("aria-pressed",c.textContent==area));
+}
+$("filters").innerHTML=["All",...new Set(D.map(d=>d[1]))].map(a=>`<button class="chip">${a}</button>`).join("");
+$("filters").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)decisions(c.textContent)});
+function openDec(n){decisions("All");const m=list.querySelectorAll(`[data-n="${n}"]`);m.forEach(x=>x.open=true);if(m[0])m[0].scrollIntoView({block:"center"})}
+document.addEventListener("click",e=>{const r=e.target.closest("[data-ref]");if(r){stop();openDec(r.dataset.ref)}});
+
+/* ---------- requirements, cost ---------- */
+const R=[
+["Must","Live on AWS with all products and orders","Beanstalk, RDS, one-off load",["1","3","23"],"ok"],
+["Must","No single point of failure","2+ servers in separate zones, Multi-AZ database",["6","7","8","20"],"ok"],
+["Must","Ready for Ramadan (10× visitors)","CPU scaling between 2 and 5",["14","15"],"rev"],
+["Must","Nothing lost when a server dies","Orders in RDS, photos in S3, cart in the browser",["2","7","19"],"ok"],
+["Must","Automatic backups with point-in-time restore","RDS automated backups, 35 days",["21"],"ok"],
+["Must","Secure by default","Private database, no remote login, secrets encrypted",["11","16","17","19"],"ok"],
+["Must","Business case","Cost items chosen; AWS figures still needed",["25","5"],"open"],
+["Should","HTTPS","CloudFront certificate",["4"],"ok"],
+["Should","Compare two pricing options","On-Demand against commitment; figures needed",["5"],"prov"],
+["Should","Email when down or over budget","CloudWatch, SNS, Budgets; limit not set",["24"],"prov"],
+["Should","Photos fast abroad","CloudFront with long cache",["2","22"],"ok"],
+["Stretch","Migration plan (7 Rs, minimal downtime)","Replatform; rehearsed cutover",["10","23"],"ok"],
+["Stretch","Disaster recovery with a target time","Data copies; target time missing",["9"],"prov"],
+["Stretch","Load test showing scaling","Planned for build day",["14"],"open"],
+["Stretch","Email for every new order","No design yet",[],"gap"],
+["Stretch","AI product descriptions","Not decided",["12"],"open"]
+];
+const RS={ok:["ok","Designed"],prov:["warn","Partly"],rev:["warn","To revisit"],open:["idle","Pending"],gap:["bad","Missing"]};
+$("reqs").innerHTML="<tr><th>Tier</th><th>Requirement</th><th>How</th><th>Decisions</th><th>Status</th></tr>"+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].map(n=>`<button class="ref" data-ref="${n}">§${n}</button>`).join(" ")}</td><td><span class="pill ${RS[r[4]][0]}">${RS[r[4]][1]}</span></td></tr>`).join("");
+$("bars").innerHTML=[["Khalid's time",6000],["Server PC",1500],["PC electricity",480],["Internet line",4200,true]].map(b=>`<div class="bar-row ${b[2]?"out":""}"><span>${b[0]}${b[2]?" (not counted)":""}</span><span class="track"><span class="fill" style="width:${b[1]/60}%"></span></span><span class="v">SAR ${b[1].toLocaleString("en-US")}</span></div>`).join("");
+
+decisions("All");choose("order");traffic(3);
+document.addEventListener("keydown",e=>{if(e.target.closest("input,summary")||!$("sim").matches(":hover"))return;if(e.key=="ArrowRight")$("next").click();if(e.key=="ArrowLeft")$("prev").click()});
+})();
+</script>

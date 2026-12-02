@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitive Market Research: Why AWS Beats Cloud &amp; E-Commerce Rivals for Dar Al-Oud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  /*
+    Tier 2 · Balanced Editorial · Competitive Market Research & Cloud Positioning Analysis
+    Hero arrangement: Split verdict opening (headline + deck left, emphasis metric right)
+    Section order: Hero Verdict -> Two-Arena Competitive Landscape -> Cloud IaaS Competitors (GCP, Azure, OCI, VPS) -> Saudi E-Commerce SaaS (Salla, Zid, Shopify) -> TCO & Hidden-Fee Chart -> December 2026 Saudi Region & HUMAIN Band -> Capability Scorecard & Honest Trade-Offs -> Sources
+    Fonts: Fraunces (headline) + Source Serif 4 italic (pull quotes/callouts) + Inter (body) + JetBrains Mono (table headers, chart ticks, numeric data)
+    Palette: Cool architectural mist #F4F6F9, deep ink #0F172A, cobalt accent #1D4ED8 (deep text #1E3A8A), teal secondary #0F766E (deep text #115E59)
+    Image radius: 0px
+    Emphasis moment: Hero metric (SAR 196/mo · 0% Sales Fee)
+    Signature element: Full-bleed midnight-navy strategic band on AWS's Dec 2026 Saudi Region + HUMAIN ALLaM
+    Chart types: Inline SVG Horizontal Annual TCO & Hidden-Fee Bar Chart + Inline SVG Multi-Criterion Competitive Scorecard
+  */
+
+  :root {
+    --paper: #F4F6F9;
+    --ink: #0F172A;
+    --ink2: #1E293B;
+    --mute: #475569;
+    --hair: #CBD5E1;
+    --accent: #1D4ED8;
+    --accent-text: #1E3A8A;
+    --accent-2: #0F766E;
+    --accent-2-text: #115E59;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16.5px; line-height: 1.68; -webkit-font-smoothing: antialiased;
+  }
+
+  .page { padding: 64px clamp(24px, 9vw, 112px) 96px; max-width: 1380px; margin: 0 auto; }
+  .measure { max-width: 68ch; }
+
+  /* Split Hero */
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 44px;
+    align-items: end;
+    padding-bottom: 36px;
+    border-bottom: 2px solid var(--ink);
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(38px, 4.8vw, 62px);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 0 0 18px 0;
+    text-wrap: balance;
+  }
+  .deck {
+    font-size: 18.5px; line-height: 1.56; color: var(--ink2); max-width: 60ch; margin: 0;
+  }
+  .hero-emphasis {
+    border-left: 3px solid var(--accent);
+    padding-left: 22px;
+  }
+  .hero-big {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(42px, 4.6vw, 58px);
+    font-weight: 700;
+    line-height: 1.02;
+    color: var(--accent-text);
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+  .hero-cap {
+    font-size: 14.5px; line-height: 1.48; color: var(--ink2); margin: 0;
+  }
+
+  h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 0 0 18px 0;
+    text-wrap: balance;
+  }
+  h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px; font-weight: 700; line-height: 1.3;
+    color: var(--accent-text); margin: 0 0 8px 0;
+  }
+  p { margin: 0 0 16px 0; }
+  p:last-child { margin-bottom: 0; }
+  a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; white-space: nowrap; }
+
+  .sec { margin-top: 84px; padding-top: 28px; border-top: 1px solid var(--hair); }
+
+  .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 36px; align-items: start; }
+  .strip-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+  .strip-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 24px; }
+  .col-item { border-top: 2px solid var(--accent); padding-top: 14px; }
+  .col-item.teal { border-top-color: var(--accent-2); }
+  .col-item.hair { border-top: 1px solid var(--hair); }
+
+  figure { margin: 36px 0; }
+  .fig-title {
+    font-family: 'Fraunces', Georgia, serif; font-size: 21px; font-weight: 700;
+    color: var(--ink); margin: 0 0 14px 0; line-height: 1.26;
+  }
+  figcaption { font-size: 13px; color: var(--mute); margin-top: 10px; line-height: 1.48; }
+
+  /* Full-bleed band (max 1) */
+  .band {
+    margin: 80px calc(-1 * clamp(24px, 9vw, 112px));
+    padding: 54px clamp(24px, 9vw, 112px);
+    background: #0F172A;
+    color: #FFFFFF;
+  }
+  .band-inner {
+    max-width: 1156px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; align-items: center;
+  }
+  .band-num {
+    font-family: 'Fraunces', Georgia, serif; font-size: clamp(44px, 5.4vw, 64px);
+    font-weight: 700; line-height: 1.04; color: #93C5FD; margin-bottom: 10px;
+  }
+  .band-sub { font-size: 15px; color: #CBD5E1; line-height: 1.5; }
+  .band-quote {
+    font-family: 'Source Serif 4', Georgia, serif; font-style: italic;
+    font-size: clamp(22px, 2.4vw, 29px); line-height: 1.4; color: #FFFFFF; margin: 0;
+  }
+
+  blockquote.pull {
+    margin: 36px 0; padding: 4px 0 4px 24px; border-left: 3px solid var(--accent-2);
+    font-family: 'Source Serif 4', Georgia, serif; font-style: italic;
+    font-size: clamp(23px, 2.5vw, 31px); line-height: 1.38; color: var(--ink); max-width: 46ch;
+  }
+
+  /* Open Tables (max 3) */
+  table.open-tbl { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14.5px; }
+  table.open-tbl th {
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600;
+    text-align: left; color: var(--mute); padding: 10px 12px 10px 0;
+    border-bottom: 2px solid var(--ink); vertical-align: bottom;
+  }
+  table.open-tbl td {
+    padding: 13px 12px 13px 0; border-bottom: 1px solid var(--hair);
+    vertical-align: top; line-height: 1.5;
+  }
+  table.open-tbl th.num, table.open-tbl td.num {
+    text-align: right; white-space: nowrap; font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px; padding-right: 0; padding-left: 12px;
+  }
+  table.open-tbl tr.highlight td {
+    font-weight: 600; color: var(--accent-text); border-bottom: 2px solid var(--accent);
+  }
+
+  ol.clean-list { margin: 16px 0 0 0; padding-left: 22px; }
+  ol.clean-list li { margin-bottom: 10px; line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    .hero-split, .split, .strip-3, .strip-2, .band-inner { grid-template-columns: 1fr; gap: 24px; }
+    .hero-emphasis { border-left: none; border-top: 3px solid var(--accent); padding-left: 0; padding-top: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- SPLIT HERO -->
+  <div class="hero-split">
+    <div>
+      <h1>Why AWS Beats Both Cloud Hyperscalers and Saudi E-Commerce Platforms for Dar Al-Oud</h1>
+      <p class="deck">
+        An objective November 2026 competitive benchmark comparing our AWS Graviton2 architecture against <strong>Google Cloud, Microsoft Azure, Oracle Cloud, DigitalOcean</strong>, and Saudi e-commerce SaaS leaders <strong>Salla, Zid, and Shopify</strong> — showing exactly where AWS wins, where rivals compete, and why AWS is the right strategic choice for a heritage Madinah store.
+      </p>
+    </div>
+    <div class="hero-emphasis">
+      <div class="hero-big">SAR 196/mo</div>
+      <p class="hero-cap">
+        All-in Multi-AZ AWS Graviton2 infrastructure with <strong>0% sales commission</strong>, <strong>1 TB/mo Always-Free global CDN</strong>, and full ownership of Dar Al-Oud's existing Flask code.
+      </p>
+    </div>
+  </div>
+
+  <!-- ARENA 1: TWO TYPES OF COMPETITORS -->
+  <section class="sec" style="border-top:none; margin-top:44px;">
+    <div class="split">
+      <div>
+        <h2>Two Competing Arenas Abu Khalid Actually Faces</h2>
+      </div>
+      <div class="measure">
+        <p>
+          Most hackathon teams only compare AWS against Azure and Google Cloud. In reality, a Saudi merchant like Abu Khalid evaluates two completely different alternatives before spending a single Riyal: <strong>(1) Cloud Infrastructure Competitors</strong> (moving his existing Python Flask + MySQL store to GCP, Azure, Oracle Cloud, or a budget VPS), and <strong>(2) Managed E-Commerce SaaS Platforms</strong> (abandoning his custom Flask store altogether and rebuilding on Salla, Zid, or Shopify).
+        </p>
+        <p>
+          Our market research shows that while each competitor has one narrow strength, <strong>AWS is the only platform that wins simultaneously on SME unit economics, global pilgrim speed, zero-code-rewrite migration, Saudi in-country 3-AZ expansion, and native Arabic GenAI</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARENA 2: CLOUD HYPERSCALERS & VPS -->
+  <section class="sec">
+    <h2>Cloud Infrastructure Competitors: Where AWS Pulls Ahead</h2>
+    <p class="measure">
+      For a small family store running Python Flask + MySQL with 10× seasonal Ramadan spikes and overseas customers in Indonesia, Egypt, and Turkey, four hidden cost and architectural levers decide the winner: <strong>ARM64 micro-instance pricing, Multi-AZ MySQL entry cost, global CDN free-tier egress, and Saudi Region + AI ecosystem</strong>.
+    </p>
+
+    <table class="open-tbl">
+      <thead>
+        <tr>
+          <th style="width:16%;">Provider</th>
+          <th style="width:20%;">KSA / MENA Footprint (Nov 2026)</th>
+          <th style="width:22%;">Entry Multi-AZ MySQL + CDN Reality</th>
+          <th style="width:21%;">Where Rival Is Strong</th>
+          <th style="width:21%;">Why AWS V2 Beats It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight">
+          <td><strong>AWS (Our V2)</strong></td>
+          <td>UAE &amp; Bahrain live; <strong>3-AZ Saudi Region launching Dec 2026</strong> ($5.3B)</td>
+          <td><code>db.t4g.micro</code> Multi-AZ ($0.032/hr) + <strong>1 TB/mo Always-Free CloudFront</strong></td>
+          <td>Deepest SME-to-enterprise parity, Graviton2, Bedrock + HUMAIN ALLaM</td>
+          <td>Lowest verified Multi-AZ TCO (SAR 196/mo) + free HTTPS + 600+ global PoPs</td>
+        </tr>
+        <tr>
+          <td><strong>Google Cloud (GCP)</strong></td>
+          <td>Dammam (<code>me-central2</code>) live in KSA</td>
+          <td>Cloud SQL HA bills extra standby + <strong>egress from $0.12/GB</strong> (no 1 TB free CDN)</td>
+          <td>In-country Dammam region live today; cheap <code>e2-micro</code> VM</td>
+          <td>AWS CloudFront eliminates egress surprise bills; Graviton2 <code>t4g</code> beats x86 micro price-perf</td>
+        </tr>
+        <tr>
+          <td><strong>Microsoft Azure</strong></td>
+          <td>Qatar Central &amp; UAE North</td>
+          <td>Burstable MySQL not prod-recommended; <strong>Zone-Redundant GP MySQL ~$280/mo</strong> + Front Door ~$35/mo</td>
+          <td>Best for Windows, .NET, and Microsoft 365 enterprises</td>
+          <td>AWS is <strong>~4× cheaper</strong> for Multi-AZ Linux/Python/MySQL + free HTTPS via CloudFront</td>
+        </tr>
+        <tr>
+          <td><strong>Oracle Cloud (OCI)</strong></td>
+          <td>Jeddah &amp; Riyadh live in KSA</td>
+          <td>Generous free ARM VMs, but MySQL HeatWave HA &amp; no native 1 TB global CDN</td>
+          <td>Strong Saudi government data residency &amp; Oracle DB workloads</td>
+          <td>AWS wins on global edge CDN (Indonesia/Turkey/Egypt), Bedrock GenAI &amp; local startup talent</td>
+        </tr>
+        <tr>
+          <td><strong>DigitalOcean / VPS</strong></td>
+          <td>No Saudi or MENA region (nearest: Europe / India)</td>
+          <td>Managed MySQL HA starts ~$30–$50/mo; no native Multi-AZ ASG or Bedrock</td>
+          <td>Simple UI for hobbyist single-server deployments</td>
+          <td>Fails Multi-AZ auto-scaling, automated chaos recovery, and keyless SSM security</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="strip-3">
+      <div class="col-item">
+        <h3>1. The CloudFront 1 TB Free Tier Advantage</h3>
+        <p>
+          Data egress is the #1 hidden bill in cloud computing. <a href="https://www.eon.io/blog/google-cloud-pricing" target="_blank" rel="noopener noreferrer">Google Cloud bills tiered egress from $0.12/GB</a>, and Azure Front Door starts with a monthly base fee. <a href="https://aws.amazon.com/cloudfront/pricing/" target="_blank" rel="noopener noreferrer">Amazon CloudFront</a> includes <strong>1 TB/month Always-Free data transfer out</strong> plus <strong>$0 S3-to-CloudFront egress</strong> and a free HTTPS certificate — directly accelerating photos for pilgrims in Jakarta, Cairo, and Istanbul at zero cost.
+        </p>
+      </div>
+      <div class="col-item">
+        <h3>2. True Micro-Scale Multi-AZ Without Enterprise Tax</h3>
+        <p>
+          On <a href="https://www.nops.io/blog/azure-database-for-mysql-cost-optimization/" target="_blank" rel="noopener noreferrer">Azure Database for MySQL</a>, production Zone-Redundant High Availability pushes small teams into the General Purpose tier (~$140/mo single-zone, doubling to ~$280/mo zone-redundant). On AWS, <a href="https://cloudburn.io/blog/amazon-rds-pricing" target="_blank" rel="noopener noreferrer">RDS <code>db.t4g.micro</code> Multi-AZ</a> delivers full synchronous standby failover and daily PITR for ~$23/month (~SAR 87/mo) — or ~$16/month on a 1-Year Reserved Instance!
+        </p>
+      </div>
+      <div class="col-item">
+        <h3>3. Native Graviton2 + Keyless SSM Ecosystem</h3>
+        <p>
+          Combining <a href="https://aws.amazon.com/ec2/instance-types/t4/" target="_blank" rel="noopener noreferrer">AWS Graviton2 (<code>t4g.micro</code>)</a> with free <strong>SSM Parameter Store</strong> (for shared Flask session keys &amp; DB passwords) and free <strong>SSM Session Manager</strong> (closing SSH port 22 completely) removes operational overhead that budget VPS providers dump back onto Khalid's shoulders.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARENA 3: SAUDI E-COMMERCE SAAS (SALLA, ZID, SHOPIFY) -->
+  <section class="sec">
+    <h2>Saudi E-Commerce SaaS Alternatives: Why Not Just Use Salla, Zid, or Shopify?</h2>
+    <p class="measure">
+      This is the smartest business question a judge or Abu Khalid will ask. Saudi Arabia has thriving local SaaS platforms — <strong>Salla (سلة)</strong> and <strong>Zid (زد)</strong> — alongside <strong>Shopify</strong>. Being honest about where SaaS shines makes your argument for AWS twice as persuasive.
+    </p>
+
+    <table class="open-tbl">
+      <thead>
+        <tr>
+          <th style="width:18%;">Platform</th>
+          <th style="width:22%;">2026 Saudi Pricing</th>
+          <th style="width:20%;">Extra Sales / Hidden Fees</th>
+          <th style="width:20%;">When It Wins</th>
+          <th style="width:20%;">Why AWS V2 Beats It Here</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight">
+          <td><strong>AWS V2 (Replatform)</strong></td>
+          <td><strong>SAR 2,356/yr</strong> (SAR 196/mo, 1-Yr Plan)</td>
+          <td><strong>0% transaction penalty</strong> · 1 TB CDN free</td>
+          <td>Existing custom store, global pilgrims, custom AI/data ownership</td>
+          <td>Cheaper than Pro SaaS tiers, keeps exact Flask app &amp; MySQL history</td>
+        </tr>
+        <tr>
+          <td><strong>Salla (سلة)</strong></td>
+          <td>Free Basic · Plus <span class="mono">SAR 990/yr</span> · Pro <span class="mono">SAR 2,990/yr</span> (<a href="https://oai.sa/blog/salla-zid-or-custom-store" target="_blank" rel="noopener noreferrer">O AI</a>)</td>
+          <td>Paid themes (~SAR 920+) &amp; paid app plugins for multilingual/custom workflows</td>
+          <td>Brand-new domestic KSA shop with zero existing code</td>
+          <td>Forces full store rebuild (Repurchase), locks data in SaaS, lacks custom Bedrock DB hooks</td>
+        </tr>
+        <tr>
+          <td><strong>Zid (زد)</strong></td>
+          <td>Free Starter · Launch <span class="mono">SAR 99/mo</span> · Growth <span class="mono">SAR 299/mo</span> (<a href="https://oai.sa/blog/salla-zid-or-custom-store" target="_blank" rel="noopener noreferrer">O AI</a>)</td>
+          <td>Growth tier is <span class="mono">SAR 3,588/yr</span> + add-on app costs</td>
+          <td>Domestic KSA retail with local shipping integrations</td>
+          <td>AWS V2 is <strong>SAR 1,232/yr cheaper</strong> than Zid Growth with superior global edge caching</td>
+        </tr>
+        <tr>
+          <td><strong>Shopify</strong></td>
+          <td>Basic ~$29–$39/mo (~<span class="mono">SAR 1,300+/yr</span>)</td>
+          <td><strong>+2% penalty fee on Basic</strong> (Shopify Payments unavailable in KSA; <a href="https://oai.sa/blog/salla-zid-or-custom-store" target="_blank" rel="noopener noreferrer">O AI</a>)</td>
+          <td>International DTC brands willing to pay % of revenue</td>
+          <td>2% fee on SAR 300K/yr sales = <strong>SAR 6,000/yr lost</strong> — 2.5× Dar Al-Oud's entire AWS bill!</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <div class="fig-title">AWS V2 Graviton (SAR 2,356/yr) undercuts Salla Pro, Zid Growth, GCP HA, Shopify with KSA fees, and Azure Zone-Redundant MySQL</div>
+      <svg viewBox="0 0 720 400" width="100%" role="img" aria-label="Annual Cost Comparison across AWS, Cloud Rivals, and E-Commerce SaaS in SAR">
+        <line x1="225" y1="30" x2="225" y2="335" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="345" y1="30" x2="345" y2="335" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="465" y1="30" x2="465" y2="335" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="585" y1="30" x2="585" y2="335" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+
+        <!-- Scale: 15,000 SAR = 360px -> 24px per 1,000 SAR -->
+        <!-- 1. AWS V2 Graviton: 2,356 SAR -> 56.5px -->
+        <text x="214" y="58" text-anchor="end" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">AWS V2 Graviton (1-Yr)</text>
+        <rect x="225" y="40" width="56.5" height="28" fill="#1D4ED8"/>
+        <text x="291" y="59" font-family="JetBrains Mono, monospace" font-size="13.2" font-weight="700" fill="#1E3A8A">SAR 2,356/yr</text>
+
+        <!-- 2. Salla Pro: 2,990 SAR -> 71.8px -->
+        <text x="214" y="106" text-anchor="end" font-family="Inter, sans-serif" font-size="13.5" font-weight="600" fill="#1E293B">Salla Pro (SaaS)</text>
+        <rect x="225" y="88" width="71.8" height="28" fill="#64748B"/>
+        <text x="306" y="107" font-family="JetBrains Mono, monospace" font-size="13" fill="#1E293B">SAR 2,990/yr + apps</text>
+
+        <!-- 3. Zid Growth: 3,588 SAR -> 86.1px -->
+        <text x="214" y="154" text-anchor="end" font-family="Inter, sans-serif" font-size="13.5" font-weight="600" fill="#1E293B">Zid Growth (SaaS)</text>
+        <rect x="225" y="136" width="86.1" height="28" fill="#64748B"/>
+        <text x="320" y="155" font-family="JetBrains Mono, monospace" font-size="13" fill="#1E293B">SAR 3,588/yr + apps</text>
+
+        <!-- 4. GCP HA + LB + Egress (~3,950 SAR) -> 94.8px -->
+        <text x="214" y="202" text-anchor="end" font-family="Inter, sans-serif" font-size="13.5" font-weight="600" fill="#1E293B">Google Cloud HA + CDN</text>
+        <rect x="225" y="184" width="94.8" height="28" fill="#0F766E"/>
+        <text x="329" y="203" font-family="JetBrains Mono, monospace" font-size="13" fill="#1E293B">~SAR 3,950/yr (est.)</text>
+
+        <!-- 5. Shopify Basic + 2% KSA fee on SAR 300K sales (~7,300 SAR) -> 175.2px -->
+        <text x="214" y="250" text-anchor="end" font-family="Inter, sans-serif" font-size="13.5" font-weight="600" fill="#1E293B">Shopify + 2% KSA Fee*</text>
+        <rect x="225" y="232" width="31.2" height="28" fill="#64748B"/>
+        <rect x="256.2" y="232" width="144" height="28" fill="#B91C1C"/>
+        <text x="410" y="251" font-family="JetBrains Mono, monospace" font-size="13" fill="#991B1B">~SAR 7,300/yr</text>
+
+        <!-- 6. Azure Prod Zone-Redundant MySQL + Front Door (~14,200 SAR) -> 340.8px -->
+        <text x="214" y="298" text-anchor="end" font-family="Inter, sans-serif" font-size="13.5" font-weight="600" fill="#1E293B">Azure Prod Zone-HA + CDN</text>
+        <rect x="225" y="280" width="340.8" height="28" fill="#0F766E"/>
+        <text x="574" y="299" font-family="JetBrains Mono, monospace" font-size="13" fill="#1E293B">~SAR 14,200/yr</text>
+
+        <!-- X-axis -->
+        <text x="225" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">0</text>
+        <text x="345" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">SAR 5K</text>
+        <text x="465" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">SAR 10K</text>
+        <text x="585" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">SAR 15K</text>
+
+        <!-- Legend -->
+        <rect x="225" y="374" width="14" height="14" fill="#1D4ED8"/>
+        <text x="245" y="386" font-family="Inter, sans-serif" font-size="12.2" fill="#1E293B">AWS V2</text>
+        <rect x="315" y="374" width="14" height="14" fill="#0F766E"/>
+        <text x="335" y="386" font-family="Inter, sans-serif" font-size="12.2" fill="#1E293B">Cloud Rivals (est.)</text>
+        <rect x="465" y="374" width="14" height="14" fill="#64748B"/>
+        <text x="485" y="386" font-family="Inter, sans-serif" font-size="12.2" fill="#1E293B">SaaS Base</text>
+        <rect x="568" y="374" width="14" height="14" fill="#B91C1C"/>
+        <text x="588" y="386" font-family="Inter, sans-serif" font-size="12.2" fill="#1E293B">2% Penalty</text>
+      </svg>
+      <figcaption>*Shopify estimate illustrates SAR 300,000/yr online revenue (~25% of Ramadan + annual orders) incurring Shopify's 2% third-party Saudi payment penalty (SAR 6,000/yr) on top of Basic subscription. Sources: AWS Pricing, nOps Azure MySQL 2026, Eon GCP Pricing 2026, O AI Oct 2026.</figcaption>
+    </figure>
+  </section>
+
+  <!-- FULL-BLEED STRATEGIC BAND -->
+  <div class="band">
+    <div class="band-inner">
+      <div>
+        <div class="band-num">Dec 2026 · $5.3B</div>
+        <div class="band-sub">AWS's first <strong>3-Availability-Zone Cloud Region in Saudi Arabia</strong> launches next month alongside its partnership with PIF-owned <strong>HUMAIN</strong> — bringing the Arabic <strong>ALLaM</strong> LLM natively into Amazon Bedrock (<a href="https://www.aboutamazon.com/news/aws/aws-cloud-region-saudi-arabia" target="_blank" rel="noopener noreferrer" style="color:#93C5FD;">About Amazon</a>).</div>
+      </div>
+      <p class="band-quote">
+        Until recently, rivals claimed "we have a Saudi region and AWS doesn't." As of December 2026, that objection disappears — giving Dar Al-Oud full in-country Saudi data residency, 3-AZ resilience, and native Arabic AI on one platform.
+      </p>
+    </div>
+  </div>
+
+  <!-- SECTION 4: CAPABILITY SCORECARD & HONEST VERDICT -->
+  <section class="sec" style="border-top:none; margin-top:44px;">
+    <h2>Where AWS Wins — And Where Competitors Have Honest Trade-Offs</h2>
+    <p class="measure">
+      Judges immediately respect balanced market research over blind cheerleading. Here is the exact capability breakdown across the five decision factors that matter to Abu Khalid and Saudi Vision 2030.
+    </p>
+
+    <table class="open-tbl">
+      <thead>
+        <tr>
+          <th style="width:24%;">Decision Criterion</th>
+          <th style="width:14%;">Winner</th>
+          <th style="width:62%;">Why AWS Wins (Or When a Rival Makes Sense)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Lowest Multi-AZ Cost &amp; Zero Revenue Tax</strong></td>
+          <td><strong>AWS V2</strong></td>
+          <td>Graviton2 (<code>t4g.micro</code> + <code>db.t4g.micro</code>) + zero NAT Gateways = <span class="mono">SAR 196/mo</span> with 0% sales commission — beating Azure (~4× cost), GCP (paid egress), and Shopify (2% KSA penalty).</td>
+        </tr>
+        <tr>
+          <td><strong>2. Global Pilgrim Speed (ID, EG, TR)</strong></td>
+          <td><strong>AWS V2</strong></td>
+          <td>CloudFront's 600+ global PoPs + <strong>1 TB/mo Always-Free tier</strong> delivers sub-100ms product photos to Indonesia, Egypt, and Turkey without egress surprises.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Zero-Rewrite Code &amp; Data Ownership</strong></td>
+          <td><strong>AWS V2</strong></td>
+          <td>Replatforms Dar Al-Oud's existing Python Flask + MySQL app via environment variables only. Salla, Zid, and Shopify force discarding the codebase and starting over in a closed SaaS template.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Saudi Data Residency &amp; Arabic GenAI</strong></td>
+          <td><strong>AWS (Dec 2026)</strong></td>
+          <td>GCP (Dammam) and OCI (Jeddah/Riyadh) launched earlier in KSA, but AWS's <strong>December 2026 3-AZ Saudi Region</strong> + <strong>HUMAIN ALLaM on Bedrock</strong> + <code>Amazon Nova Micro</code> (&lt;$0.01/run) gives AWS the strongest long-term AI + residency stack.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Day-1 Simplicity for Zero-Tech Startups</strong></td>
+          <td><strong>Salla / Zid</strong></td>
+          <td><strong>Honest concession:</strong> If a brand-new shop had <em>no existing website</em> and no nephew like Khalid, Salla Plus (<span class="mono">SAR 990/yr</span>) launches faster. Because Dar Al-Oud already owns a custom Flask store and wants global speed, zero lock-in, and cloud skills for Khalid, AWS is the clear strategic winner.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <blockquote class="pull">
+      "Salla and Zid are built to launch a generic local shop fast; AWS V2 Graviton is built to turn Dar Al-Oud's existing custom store into an unstoppable, zero-commission global brand."
+    </blockquote>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="sec">
+    <h2>Sources</h2>
+    <ol class="clean-list measure" style="font-size:14.5px; color:var(--mute);">
+      <li><a href="https://www.aboutamazon.com/news/aws/aws-cloud-region-saudi-arabia" target="_blank" rel="noopener noreferrer">AWS to Launch First Cloud Region in Saudi Arabia by December 2026 ($5.3B Investment &amp; HUMAIN Partnership) — About Amazon (Aug 31, 2026)</a></li>
+      <li><a href="https://www.middleeastainews.com/p/aws-confirms-december-2026-launch" target="_blank" rel="noopener noreferrer">AWS Confirms December 2026 Launch for Saudi Cloud Region &amp; ALLaM on Bedrock — Middle East AI News (Sep 1, 2026)</a></li>
+      <li><a href="https://aws.amazon.com/blogs/migration-and-modernization/how-to-plan-your-migration-to-the-aws-region-in-saudi-arabia/" target="_blank" rel="noopener noreferrer">How to Plan Your Migration to the AWS Region in Saudi Arabia — AWS Migration Blog (Oct 15, 2026)</a></li>
+      <li><a href="https://aws.amazon.com/cloudfront/pricing/" target="_blank" rel="noopener noreferrer">Amazon CloudFront Pricing &amp; 1 TB Always-Free Tier — AWS</a> &amp; <a href="https://aws.amazon.com/ec2/instance-types/t4/" target="_blank" rel="noopener noreferrer">Amazon EC2 T4g Graviton2 Instances — AWS</a></li>
+      <li><a href="https://www.eon.io/blog/google-cloud-pricing" target="_blank" rel="noopener noreferrer">Google Cloud Pricing 2026: Compute, Storage &amp; Tiered Egress ($0.12/GB) — Eon (Sep 30, 2026)</a></li>
+      <li><a href="https://www.nops.io/blog/azure-database-for-mysql-cost-optimization/" target="_blank" rel="noopener noreferrer">Azure Database for MySQL Flexible Server Zone-Redundant &amp; Burstable Pricing — nOps (Sep 10, 2026)</a></li>
+      <li><a href="https://oai.sa/blog/salla-zid-or-custom-store" target="_blank" rel="noopener noreferrer">Salla vs. Zid, Shopify, or a Custom Store in Saudi Arabia (Oct 2026 Plans &amp; Shopify 2% KSA Fee) — O AI</a></li>
+      <li><a href="https://voxire.com/blog/best-ecommerce-platform-saudi-arabia-2026/" target="_blank" rel="noopener noreferrer">Saudi E-Commerce Platforms 2026: Zid, Salla &amp; Shopify Fees — Voxire (Oct 22, 2026)</a></li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>
