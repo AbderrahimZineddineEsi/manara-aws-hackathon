@@ -1,0 +1,122 @@
+EC2 : 
+on demand : 
+Instance: 0.0084/Hour
+Monthly: 12.26/Month
+
+Amazon Elastic Block Store (EBS) total cost (Monthly): 1.28
+Amazon EC2 On-Demand instances cost (Monthly): 12.26 
+
+compute sv plan 1 year no up : Monthly: 8.91/Month
+3 year : Monthly: 6.13/Month
+
+
+EC2 Instance Savings Plans
+1 year : Monthly: 7.74/Month
+3 year  : Monthly: 5.26/Month
+
+t3.micro : 
+Instance: 0.0104/Hour
+Monthly: 15.18/Month
+
+
+2. Amazon RDS for MySQL (database) :
+on demand:
+RDS MySQL cost (Monthly): 23.36
+Storage pricing (Monthly): 4.60
+Additional backup storage cost (Monthly): 0.47 
+
+reserved 1 year no upfront 
+1 instance(s) x 0.0233 USD hourly x 730 hours in a month = 17.0090 USD
+RDS MySQL cost (monthly): 17.01 USD
+
+reserved 1 year all upfront : 
+1 instance(s) x 190 USD = 190.0000 USD
+RDS MySQL cost (upfront): 190.00 USD
+
+reserved 3 year all upfront : 
+1 instance(s) x 399 USD = 399.0000 USD
+RDS MySQL cost (upfront): 399.00 USD
+
+
+ELB : 
+0.10 new connections per second / 25 new connections per second per LCU = 0.004 new connections LCUs
+0.10 new connections per second x 2 seconds = 0.20 active connections
+0.20 active connections / 3000 connections per LCU = 0.00006666666666666667 active connections LCUs
+0 rules per request - 10 free rules = -10 paid rules per request after 10 free rules
+Max (-10 USD, 0 USD) = 0.00 paid rules per request
+Max (0 processed bytes LCUs , 0.004 new connections LCUs , 0.00006666666666666667 active connections LCUs , 0 rule evaluation LCUs ) = 0.004 maximum LCUs
+1 load balancers x 0.004 LCUs x 0.008 LCU price per hour x 730 hours per month = 0.02 USD
+Application Load Balancer LCU usage charges (monthly): 0.02 USD
+Total Monthly cost: 16.45 USD
+
+VPC : 
+5 in-use public IPv4 address x 730 hours in a month x 0.005 USD = 18.25 USD (Total In-use public IPv4 address charge)
+Total public IPv4 address charge (monthly): 18.25 USD
+
+mazen approach : 
+4 in-use public IPv4 address x 730 hours in a month x 0.005 USD = 14.60 USD (Total In-use public IPv4 address charge)
+Total public IPv4 address charge (monthly): 14.60 USD
+
+730 hours in a month x 0.045 USD = 32.85 USD (Gateway usage hourly cost)
+5 GB per month x 0.045 USD = 0.23 USD (NAT Gateway data processing cost)
+32.85 USD + 0.23 USD = 33.08 USD (NAT Gateway processing and month hours)
+1 NAT Gateways x 33.08 USD = 33.08 USD (Total NAT Gateway usage and data processing cost)
+Total NAT Gateway usage and data processing cost (monthly): 33.08 USD
+
+regional nat gateway 
+730 hours in a month x 0.045 USD = 32.85 USD per AZ
+32.85 USD per AZ x 3 AZs = 98.55 USD per gateway
+98.55 USD per gateway x 1 gateways = 98.55 USD (Gateway usage hourly cost)
+5 GB per month x 0.045 USD = 0.23 USD (per gateway)
+0.23 USD x 1 gateways = 0.23 USD (all gateways)
+98.55 USD + 0.23 USD = 98.78 USD
+Total Regional NAT Gateway usage and data processing cost (monthly): 98.78 USD
+
+CloudFront : 
+pay as you go : 
+CloudFront price Europe (Monthly): 0.12
+CloudFront price Asia Pacific (Monthly): 0.24
+CloudFront price India (Monthly): 0.37
+CloudFront price Middle East (Monthly): 0.72 
+
+1 Pro Plans x 15 USD per month = 15.00 USD for Pro plan
+1 Business Plans x 200 USD per month = 200.00 USD for Business plan
+1 Premium Plans x 1000 USD per month = 1,000.00 USD for Premium plan
+
+S3 : 
+S3 Standard cost (Monthly): 0.03 
+
+CloudWatch : 
+
+1 GB x 0.50 USD = 0.50 USD
+Standard Logs Data Ingested cost: 0.50 USD
+Infrequent Access Logs Data Ingested cost: 0 USD
+Standard CloudWatch Logs Data Ingested tiered pricing cost: 0 USD
+Infrequent Access logs delivered to cloudwatch logs tiered pricing cost: 0 USD
+1.00 GB per month x 0.15 Storage compression factor x 1 Logs retention factor x 0.03 USD = 0.0045 USD
+Standard/Vended Logs data storage cost: 0.0045 USD
+Logs delivered to S3 Data Ingested cost: 0 USD
+Logs converted to Apache Parquet format cost: 0 USD
+0.50 USD + 0.0045 USD = 0.5045 USD
+CloudWatch Logs Ingested and Storage cost (monthly): 0.50 USD
+
+6 alarm metrics x 0.10 USD = 0.60 USD (Standard Resolution Alarms cost)
+CloudWatch Dashboards and Alarms cost (monthly): 0.60 USD
+
+CloudWatch Logs Ingested and Storage cost (Monthly): 0.50
+CloudWatch Dashboards and Alarms cost (Monthly): 0.60 
+
+SNS : 
+1,600 requests - 1000000 free tier requests = -998,400.00 billable SNS requests per month
+Max (-998400.000000 requests, 0 requests) = 0.00 requests
+Tiered price for: 1,600 calls
+1,000 calls x 0.00 USD = 0.00 USD
+600 calls x 0.00002 USD = 0.01 USD
+Total tier cost: 0.00 USD + 0.01 USD = 0.01 USD (EMAIL/EMAIL-JSON Notifications cost)
+SNS Requests and Notifications cost (monthly): 0.01 USD
+
+
+
+
+link 
+https://calculator.aws/#/estimate?id=f71a8a1c340651cc7f07d2739215026c38284d62

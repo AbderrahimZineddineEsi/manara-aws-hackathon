@@ -1,0 +1,41 @@
+<section id="architecture" data-transition="fade">
+<h2>AWS architecture</h2>
+<div class="arch-row">
+<!-- nodes (host 1064x690): A 0,0,224,96  B 296,0,360,96  C 728,0,336,96  region 0,148,1064,436  D 240,204,540,84  AI 806,204,238,84  zoneA 20,312,500,252  zoneB 544,312,500,252  E 44,356,452,84  F 568,356,452,84  G 44,460,452,84  H 568,460,452,84  I 0,612,700,78  J 728,612,336,78 -->
+<div class="arch">
+<svg style="position:absolute; left:0; top:0" width="1064" height="690" viewBox="0 0 1064 690" aria-label="Request flow: customers to CloudFront; photos from S3; pages to the load balancer, then to one of two app servers in two zones; both servers use the database primary, which copies every change to its standby; the servers call Amazon Bedrock once a week for the sales advice; backups are copied to Frankfurt"><defs><marker id="ah" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#7A6552" stroke="none"/></marker><marker id="ahs" orient="auto-start-reverse" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#7A6552" stroke="none"/></marker><marker id="aht" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#17605A" stroke="none"/></marker></defs><path d="M224 48 H290" fill="none" stroke="#7A6552" stroke-width="3" marker-end="url(#ah)"/><path d="M656 48 H722" fill="none" stroke="#7A6552" stroke-width="3" marker-end="url(#ah)"/><path d="M476 96 V198" fill="none" stroke="#7A6552" stroke-width="3" marker-end="url(#ah)"/><path d="M270 288 V350" fill="none" stroke="#7A6552" stroke-width="3" marker-end="url(#ah)"/><path d="M770 288 V350" fill="none" stroke="#7A6552" stroke-width="3" marker-end="url(#ah)"/><path d="M270 440 V454" fill="none" stroke="#7A6552" stroke-width="3" marker-end="url(#ah)"/><path d="M568 398 H532 V488 H502" fill="none" stroke="#7A6552" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah)"/><path d="M502 520 H562" fill="none" stroke="#7A6552" stroke-width="3" marker-start="url(#ahs)" marker-end="url(#ah)"/><path d="M935 356 V294" fill="none" stroke="#17605A" stroke-width="3" marker-end="url(#aht)"/><path d="M880 544 V606" fill="none" stroke="#17605A" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#aht)"/></svg>
+<div class="frame" style="position:absolute; left:0; top:148px; width:1064px; height:436px"></div>
+<div class="zone" style="position:absolute; left:20px; top:312px; width:500px; height:252px"></div>
+<div class="zone" style="position:absolute; left:544px; top:312px; width:500px; height:252px"></div>
+<div class="bx" style="position:absolute; left:0; top:0; width:224px; height:96px"><p class="bx-t">Customers</p><p class="bx-s">15 countries</p></div>
+<div class="bx bx-edge" style="position:absolute; left:296px; top:0; width:360px; height:96px"><p class="bx-t">Amazon CloudFront</p><p class="bx-s">HTTPS; photos cached 1 year</p></div>
+<div class="bx bx-edge" style="position:absolute; left:728px; top:0; width:336px; height:96px"><p class="bx-t">S3 photos + Lambda</p><p class="bx-s">cache refresh on upload</p></div>
+<div class="bx bx-edge" style="position:absolute; left:240px; top:204px; width:540px; height:84px"><p class="bx-t">Application Load Balancer</p><p class="bx-s">admits CloudFront only</p></div>
+<div class="bx bx-ai" style="position:absolute; left:806px; top:204px; width:238px; height:84px"><p class="bx-tw">Amazon Bedrock</p><p class="bx-sw">Claude Opus 5.5</p></div>
+<div class="bx bx-app" style="position:absolute; left:44px; top:356px; width:452px; height:84px"><p class="bx-t">EC2 t4g.micro, public subnet</p><p class="bx-s">store, order emails, AI adviser</p></div>
+<div class="bx bx-app" style="position:absolute; left:568px; top:356px; width:452px; height:84px"><p class="bx-t">EC2 t4g.micro, public subnet</p><p class="bx-s">store, order emails, AI adviser</p></div>
+<div class="bx bx-db" style="position:absolute; left:44px; top:460px; width:452px; height:84px"><p class="bx-t">RDS MySQL primary</p><p class="bx-s">private subnet, db.t4g.micro</p></div>
+<div class="bx bx-db" style="position:absolute; left:568px; top:460px; width:452px; height:84px"><p class="bx-t">RDS standby, synchronous</p><p class="bx-s">private subnet; takes over by itself</p></div>
+<div class="bx bx-ops" style="position:absolute; left:0; top:612px; width:700px; height:78px"><p class="bx-s">Parameter Store · Session Manager · IAM roles</p><p class="bx-s">CloudWatch alarms · SNS email · AWS Budgets</p></div>
+<div class="bx bx-dr" style="position:absolute; left:728px; top:612px; width:336px; height:78px"><p class="bx-t">Frankfurt Region</p><p class="bx-s">backup + photo copies</p></div>
+<p class="flabel" style="position:absolute; left:20px; top:158px; width:400px">UAE Region · VPC in 3 zones</p>
+<p class="flabel" style="position:absolute; left:590px; top:158px; width:460px; text-align:right">Beanstalk: 2 to 5 servers</p>
+<p class="flabel" style="position:absolute; left:36px; top:318px; width:200px">Zone A</p>
+<p class="flabel" style="position:absolute; left:560px; top:318px; width:200px">Zone B</p>
+<p class="elabel" style="position:absolute; left:488px; top:106px; width:300px">pages + secret header</p>
+</div>
+<div class="choices">
+<h3>Chosen, and what we rejected</h3>
+<p class="choice"><b class="ink">Elastic Beanstalk</b>, not EC2 by hand: safe updates</p>
+<p class="choice"><b class="ink">RDS Multi-AZ</b>, not one database: automatic failover</p>
+<p class="choice"><b class="ink">S3 + CloudFront</b>, not EFS: nothing to mount</p>
+<p class="choice"><b class="ink">CloudFront HTTPS</b>, not the ALB alone: no domain needed</p>
+<p class="choice"><b class="ink">Public subnets</b>, not NAT: saves $29–95 a month</p>
+<p class="choice"><b class="ink">Parameter Store</b>, not plain settings: no visible passwords</p>
+<p class="choice"><b class="ink">Dump and load</b>, not DMS: 16 KB moves in seconds</p>
+<p class="choice"><b class="ink">Adviser on our servers</b>, not a timed Lambda: EventBridge isn’t allowed</p>
+</div>
+</div>
+<p class="foot">Every service is on the hackathon menu · NAT prices from the AWS Pricing Calculator (US East)</p>
+<p class="pnum"></p>
+</section>

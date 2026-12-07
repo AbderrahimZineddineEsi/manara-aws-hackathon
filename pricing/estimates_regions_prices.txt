@@ -1,0 +1,54 @@
+EC2:
+virginia : 13.54
+ohio : 13.54
+uae : 16.44 
+(Amazon EC2 On-Demand instances cost (Monthly): 14.89
+Amazon Elastic Block Store (EBS) total cost (Monthly): 1.55 )
+bahrain : 16.17 
+(Amazon Elastic Block Store (EBS) total cost (Monthly): 1.55
+Amazon EC2 On-Demand instances cost (Monthly): 14.60 )
+
+RDS : 
+virginia : 28.44
+ohio : 28.44
+uae :  33.84 
+(Additional backup storage cost (Monthly): 0.52
+Storage pricing (Monthly): 5.58
+RDS MySQL cost (Monthly): 27.74 )
+bahrain : same as uae 
+
+ELB : 
+virginia : 16.45
+ohio : same 
+uae : 20.63
+bahrain : 20.27 
+
+VPC : 
+virginia : 18.25
+ohio : same 
+uae : same
+bahrain : same 
+
+CloudFront: 
+virginia : 1.45
+ohio : same
+uae and bahrain not available 
+
+S3 : 
+virginia : 0.03
+ohio : 0.03
+uae : 0.03
+bahrain : 0.03
+
+CloudWatch : 
+virginia : 1.1
+ohio : 1.1
+uae : 1.23
+bahrain : 1.23
+
+SNS : 
+virginia : 0.01
+ohio : 0.01
+uae : 0.01
+bahrain : 0.01
+

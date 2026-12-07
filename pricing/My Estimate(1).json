@@ -1,0 +1,61 @@
+{
+	"Name": "My Estimate",
+	"Total Cost": {
+		"monthly": "41.98",
+		"upfront": "0.00",
+		"12 months": "503.76"
+	},
+	"Metadata": {
+		"Currency": "USD",
+		"Locale": "en_US",
+		"Created On": "12/2/2026",
+		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
+		"Share Url": "https://calculator.aws/#/estimate?id=02f72780b4d3d569c6ee9ecb83dbd6e133361a33"
+	},
+	"Groups": {
+		"Services": [
+			{
+				"Service Name": "Amazon EC2 ",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "13.54",
+					"upfront": "0.00",
+					"12 months": "162.53"
+				},
+				"Properties": {
+					"Tenancy": "Shared Instances",
+					"Operating system": "Linux",
+					"Workload": "Consistent, Number of instances: 2",
+					"Advance EC2 instance": "t4g.micro",
+					"Pricing strategy": "On-Demand Utilization: 100 %Utilized/Month",
+					"Enable monitoring": "disabled",
+					"EBS Storage amount": "8 GB",
+					"DT Inbound: Not selected": "0 TB per month",
+					"DT Outbound: Not selected": "0 TB per month",
+					"DT Intra-Region:": "0 TB per month"
+				}
+			},
+			{
+				"Service Name": "Amazon RDS for MySQL",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "28.44",
+					"upfront": "0.00",
+					"12 months": "341.22"
+				},
+				"Properties": {
+					"Storage amount": "20 GB",
+					"Storage for each RDS instance": "General Purpose SSD (gp3)",
+					"Nodes": "1",
+					"Instance type": "db.t4g.micro",
+					"Utilization (On-Demand only)": "100 %Utilized/Month",
+					"Deployment option": "Multi-AZ",
+					"Pricing strategy": "OnDemand",
+					"Additional backup storage": "5 GB"
+				}
+			}
+		]
+	}
+}

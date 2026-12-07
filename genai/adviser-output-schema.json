@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["headline", "actions", "follow_up", "data_notes"],
+  "properties": {
+    "headline": {
+      "type": "string",
+      "description": "One or two sentences on how the week went, comparing revenue and orders with the 4 weeks before."
+    },
+    "actions": {
+      "type": "array",
+      "description": "At most 5 actions, the most valuable first. Empty when nothing needs to change.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "skus", "title", "evidence", "this_week", "expected_effect", "confidence", "discount_percent", "until"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["restock", "pack", "discount", "promote", "watch", "other"] },
+          "skus": { "type": "array", "items": { "type": "string" } },
+          "title": { "type": "string", "description": "A short instruction, under 12 words." },
+          "evidence": { "type": "string", "description": "The numbers from the data behind this action." },
+          "this_week": { "type": "string", "description": "Who does what this week." },
+          "expected_effect": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+          "discount_percent": { "type": ["number", "null"] },
+          "until": { "type": ["string", "null"], "description": "End date YYYY-MM-DD of a discount or offer, otherwise null." }
+        }
+      }
+    },
+    "follow_up": { "type": "string", "description": "What happened after last week's advice, or an empty string." },
+    "data_notes": { "type": "string", "description": "Anything odd or missing in the data, or an empty string." }
+  }
+}

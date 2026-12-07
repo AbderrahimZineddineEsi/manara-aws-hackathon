@@ -1,0 +1,110 @@
+{
+	"Name": "My Estimate",
+	"Total Cost": {
+		"monthly": "37.29",
+		"upfront": "0.00",
+		"12 months": "447.48"
+	},
+	"Metadata": {
+		"Currency": "USD",
+		"Locale": "en_US",
+		"Created On": "12/2/2026",
+		"Legal Disclaimer": "AWS Pricing Calculator provides only an estimate of your AWS fees and doesn't include any taxes that might apply. Your actual fees depend on a variety of factors, including your actual usage of AWS services.",
+		"Share Url": "https://calculator.aws/#/estimate?id=f3e110181840385c8a9b72cdcfa3a3c634f5df5a"
+	},
+	"Groups": {
+		"Services": [
+			{
+				"Service Name": "Application Load Balancer",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "16.45",
+					"upfront": "0.00",
+					"12 months": "197.40"
+				},
+				"Properties": {
+					"Number of Application Load Balancers": "1"
+				}
+			},
+			{
+				"Service Name": "Public IPv4 Address",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "18.25",
+					"upfront": "0.00",
+					"12 months": "219.00"
+				},
+				"Properties": {
+					"Number of In-use public IPv4 addresses": "5"
+				}
+			},
+			{
+				"Service Name": "Amazon CloudFront",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "1.45",
+					"upfront": "0.00",
+					"12 months": "17.40"
+				},
+				"Properties": {
+					"Data transfer out to internet": "1 GB per month",
+					"Number of requests (HTTPS)": "27000 per month",
+					"Data transfer out to origin": "0.1 GB per month"
+				}
+			},
+			{
+				"Service Name": "S3 Standard",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.03",
+					"upfront": "0.00",
+					"12 months": "0.36"
+				},
+				"Properties": {
+					"S3 Standard storage": "1 GB per month",
+					"PUT, COPY, POST, LIST requests to S3 Standard": "100",
+					"GET, SELECT, and all other requests from S3 Standard": "10000",
+					"Data returned by S3 Select": "0 GB per month",
+					"Data scanned by S3 Select": "0 GB per month"
+				}
+			},
+			{
+				"Service Name": "Amazon CloudWatch",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "1.10",
+					"upfront": "0.00",
+					"12 months": "13.25"
+				},
+				"Properties": {
+					"Number of mobile OTEL events and spans or spans per visit": "70",
+					"Mobile sampling rate": "1",
+					"Number of Metrics (includes detailed and custom metrics)": "0",
+					"Number of Dashboards": "0",
+					"Number of Standard Resolution Alarm Metrics": "6",
+					"Number of High Resolution Alarm Metrics": "0",
+					"Standard Logs: Data Ingested": "1 GB"
+				}
+			},
+			{
+				"Service Name": "Standard topics",
+				"Region": "US East (N. Virginia)",
+				"Status": "",
+				"Service Cost": {
+					"monthly": "0.01",
+					"upfront": "0.00",
+					"12 months": "0.12"
+				},
+				"Properties": {
+					"Requests": "100 per month",
+					"EMAIL/EMAIL-JSON Notifications": "1600 per month"
+				}
+			}
+		]
+	}
+}

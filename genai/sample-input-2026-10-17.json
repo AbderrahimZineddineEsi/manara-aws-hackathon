@@ -1,0 +1,600 @@
+{
+ "as_of": "2026-10-17",
+ "week_start": "2026-10-10",
+ "week_end": "2026-10-16",
+ "totals": {
+  "this_week": {
+   "orders": 1.0,
+   "units": 3.0,
+   "revenue_sar": 255.0
+  },
+  "prev_4w_weekly_avg": {
+   "orders": 1.5,
+   "units": 5.0,
+   "revenue_sar": 1072.5
+  }
+ },
+ "products": [
+  {
+   "sku": "OUD-001",
+   "name": "Cambodian Oud Oil 3ml",
+   "name_ar": "دهن عود كمبودي",
+   "category": "Oud oils",
+   "price_sar": 450.0,
+   "stock": 25,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 2,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-04-14",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "OUD-002",
+   "name": "Hindi Oud Oil 3ml",
+   "name_ar": "دهن عود هندي",
+   "category": "Oud oils",
+   "price_sar": 380.0,
+   "stock": 30,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-04-24",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "OUD-003",
+   "name": "Malaysian Oud Oil 3ml",
+   "name_ar": "دهن عود ماليزي",
+   "category": "Oud oils",
+   "price_sar": 320.0,
+   "stock": 40,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.25,
+   "units_last_12w": 4,
+   "units_last_ramadan": 2,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-09-28",
+   "days_of_stock_left": 1120.0
+  },
+  {
+   "sku": "OUD-004",
+   "name": "Royal Oud Blend 6ml",
+   "name_ar": "خلطة العود الملكية",
+   "category": "Oud oils",
+   "price_sar": 690.0,
+   "stock": 12,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 5,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-05-12",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "OUD-005",
+   "name": "Oud Muattar 12ml",
+   "name_ar": "عود معطر",
+   "category": "Oud oils",
+   "price_sar": 210.0,
+   "stock": 45,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.25,
+   "units_last_12w": 1,
+   "units_last_ramadan": 9,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-09-24",
+   "days_of_stock_left": 1260.0
+  },
+  {
+   "sku": "BKH-001",
+   "name": "Bakhoor Al-Haram 100g",
+   "name_ar": "بخور الحرم",
+   "category": "Bakhoor",
+   "price_sar": 95.0,
+   "stock": 80,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 3,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-07-21",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "BKH-002",
+   "name": "Oud Chips Premium 50g",
+   "name_ar": "قطع عود فاخرة",
+   "category": "Bakhoor",
+   "price_sar": 260.0,
+   "stock": 35,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 3,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-08-12",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "BKH-003",
+   "name": "Bakhoor Rose 80g",
+   "name_ar": "بخور الورد",
+   "category": "Bakhoor",
+   "price_sar": 85.0,
+   "stock": 70,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 1,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-07-21",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "BKH-004",
+   "name": "Mabkhara Electric Burner",
+   "name_ar": "مبخرة كهربائية",
+   "category": "Bakhoor",
+   "price_sar": 120.0,
+   "stock": 50,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-07-21",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "BKH-005",
+   "name": "Bakhoor Gift Tin 250g",
+   "name_ar": "علبة بخور هدية",
+   "category": "Bakhoor",
+   "price_sar": 180.0,
+   "stock": 40,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 1,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-05-26",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "PRF-001",
+   "name": "Musk Al-Tahara 10ml",
+   "name_ar": "مسك الطهارة",
+   "category": "Perfumes",
+   "price_sar": 45.0,
+   "stock": 150,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.5,
+   "units_last_12w": 2,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-10-09",
+   "days_of_stock_left": 2100.0
+  },
+  {
+   "sku": "PRF-002",
+   "name": "Taif Rose Oil 3ml",
+   "name_ar": "دهن ورد طائفي",
+   "category": "Perfumes",
+   "price_sar": 340.0,
+   "stock": 20,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 1.5,
+   "units_last_12w": 8,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-10-09",
+   "days_of_stock_left": 93.3
+  },
+  {
+   "sku": "PRF-003",
+   "name": "Amber Night Spray 100ml",
+   "name_ar": "عنبر الليل",
+   "category": "Perfumes",
+   "price_sar": 230.0,
+   "stock": 35,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.5,
+   "units_last_12w": 5,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-10-08",
+   "days_of_stock_left": 490.0
+  },
+  {
+   "sku": "PRF-004",
+   "name": "Saffron Musk 12ml",
+   "name_ar": "مسك الزعفران",
+   "category": "Perfumes",
+   "price_sar": 150.0,
+   "stock": 55,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-05-19",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "PRF-005",
+   "name": "Oud & Rose Spray 100ml",
+   "name_ar": "عود وورد",
+   "category": "Perfumes",
+   "price_sar": 275.0,
+   "stock": 30,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.25,
+   "units_last_12w": 1,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-09-30",
+   "days_of_stock_left": 840.0
+  },
+  {
+   "sku": "DAT-001",
+   "name": "Ajwa Dates 1kg",
+   "name_ar": "تمر عجوة",
+   "category": "Dates",
+   "price_sar": 120.0,
+   "stock": 60,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 1,
+   "units_last_ramadan": 2,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-08-12",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "DAT-002",
+   "name": "Sukkari Dates 1kg",
+   "name_ar": "تمر سكري",
+   "category": "Dates",
+   "price_sar": 70.0,
+   "stock": 90,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 1,
+   "units_last_ramadan": 3,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-08-18",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "DAT-003",
+   "name": "Medjool Dates 1kg",
+   "name_ar": "تمر مجدول",
+   "category": "Dates",
+   "price_sar": 95.0,
+   "stock": 70,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 1,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-05-26",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "DAT-004",
+   "name": "Safawi Dates 1kg",
+   "name_ar": "تمر صفاوي",
+   "category": "Dates",
+   "price_sar": 65.0,
+   "stock": 85,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 1,
+   "units_last_ramadan": 6,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-08-21",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "DAT-005",
+   "name": "Mabroom Dates 1kg",
+   "name_ar": "تمر مبروم",
+   "category": "Dates",
+   "price_sar": 85.0,
+   "stock": 65,
+   "units_this_week": 3,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 3,
+   "units_last_ramadan": 3,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-10-15",
+   "days_of_stock_left": 606.7
+  },
+  {
+   "sku": "DAT-006",
+   "name": "Chocolate Dates Box 500g",
+   "name_ar": "تمر بالشوكولاتة",
+   "category": "Dates",
+   "price_sar": 110.0,
+   "stock": 50,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.75,
+   "units_last_12w": 3,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-10-09",
+   "days_of_stock_left": 466.7
+  },
+  {
+   "sku": "DAT-007",
+   "name": "Khalas Dates 1kg",
+   "name_ar": "تمر خلاص",
+   "category": "Dates",
+   "price_sar": 60.0,
+   "stock": 95,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 3,
+   "units_last_ramadan": 4,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-08-12",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "GFT-001",
+   "name": "Pilgrim Gift Box",
+   "name_ar": "صندوق هدية الحاج",
+   "category": "Gift sets",
+   "price_sar": 350.0,
+   "stock": 25,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-05-26",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "GFT-002",
+   "name": "Oud Discovery Set",
+   "name_ar": "مجموعة تجربة العود",
+   "category": "Gift sets",
+   "price_sar": 290.0,
+   "stock": 30,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 3,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-06-11",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "GFT-003",
+   "name": "Dates & Coffee Hamper",
+   "name_ar": "سلة تمر وقهوة",
+   "category": "Gift sets",
+   "price_sar": 240.0,
+   "stock": 20,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.25,
+   "units_last_12w": 1,
+   "units_last_ramadan": 2,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-10-09",
+   "days_of_stock_left": 560.0
+  },
+  {
+   "sku": "GFT-004",
+   "name": "Family Eid Box",
+   "name_ar": "صندوق العيد",
+   "category": "Gift sets",
+   "price_sar": 420.0,
+   "stock": 15,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 3,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-06-11",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "ACC-001",
+   "name": "Misbaha Prayer Beads",
+   "name_ar": "مسبحة",
+   "category": "Accessories",
+   "price_sar": 55.0,
+   "stock": 120,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 0,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-06-28",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "ACC-002",
+   "name": "Travel Prayer Mat",
+   "name_ar": "سجادة صلاة للسفر",
+   "category": "Accessories",
+   "price_sar": 75.0,
+   "stock": 100,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.0,
+   "units_last_12w": 3,
+   "units_last_ramadan": 1,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-08-09",
+   "days_of_stock_left": null
+  },
+  {
+   "sku": "ACC-003",
+   "name": "Crystal Attar Bottle",
+   "name_ar": "قارورة عطر كريستال",
+   "category": "Accessories",
+   "price_sar": 65.0,
+   "stock": 60,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.25,
+   "units_last_12w": 3,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-09-30",
+   "days_of_stock_left": 1680.0
+  },
+  {
+   "sku": "ACC-004",
+   "name": "Engraved Wooden Gift Box",
+   "name_ar": "صندوق خشبي منقوش",
+   "category": "Accessories",
+   "price_sar": 130.0,
+   "stock": 25,
+   "units_this_week": 0,
+   "units_prev_4w_weekly_avg": 0.5,
+   "units_last_12w": 3,
+   "units_last_ramadan": 0,
+   "units_same_weeks_last_year": null,
+   "last_sale_date": "2026-09-30",
+   "days_of_stock_left": 350.0
+  }
+ ],
+ "pairs": [
+  {
+   "sku_a": "BKH-003",
+   "sku_b": "BKH-004",
+   "orders_together": 2,
+   "lift": 10.5
+  },
+  {
+   "sku_a": "BKH-003",
+   "sku_b": "PRF-005",
+   "orders_together": 2,
+   "lift": 10.5
+  },
+  {
+   "sku_a": "BKH-004",
+   "sku_b": "PRF-005",
+   "orders_together": 2,
+   "lift": 5.2
+  },
+  {
+   "sku_a": "PRF-001",
+   "sku_b": "GFT-003",
+   "orders_together": 2,
+   "lift": 5.2
+  },
+  {
+   "sku_a": "PRF-002",
+   "sku_b": "ACC-001",
+   "orders_together": 2,
+   "lift": 5.6
+  },
+  {
+   "sku_a": "BKH-004",
+   "sku_b": "ACC-004",
+   "orders_together": 2,
+   "lift": 3.5
+  },
+  {
+   "sku_a": "DAT-006",
+   "sku_b": "ACC-004",
+   "orders_together": 2,
+   "lift": 2.8
+  },
+  {
+   "sku_a": "PRF-005",
+   "sku_b": "ACC-003",
+   "orders_together": 2,
+   "lift": 2.6
+  },
+  {
+   "sku_a": "ACC-003",
+   "sku_b": "ACC-004",
+   "orders_together": 2,
+   "lift": 1.8
+  },
+  {
+   "sku_a": "PRF-003",
+   "sku_b": "ACC-003",
+   "orders_together": 2,
+   "lift": 2.6
+  },
+  {
+   "sku_a": "BKH-002",
+   "sku_b": "ACC-004",
+   "orders_together": 2,
+   "lift": 2.8
+  },
+  {
+   "sku_a": "ACC-002",
+   "sku_b": "ACC-003",
+   "orders_together": 2,
+   "lift": 1.8
+  },
+  {
+   "sku_a": "BKH-005",
+   "sku_b": "GFT-001",
+   "orders_together": 2,
+   "lift": 9.3
+  },
+  {
+   "sku_a": "BKH-005",
+   "sku_b": "ACC-001",
+   "orders_together": 2,
+   "lift": 9.3
+  }
+ ],
+ "countries": [
+  {
+   "country": "Bangladesh",
+   "orders_this_week": 1,
+   "orders_prev_4w": 0
+  },
+  {
+   "country": "Egypt",
+   "orders_this_week": 0,
+   "orders_prev_4w": 1
+  },
+  {
+   "country": "Indonesia",
+   "orders_this_week": 0,
+   "orders_prev_4w": 1
+  },
+  {
+   "country": "Pakistan",
+   "orders_this_week": 0,
+   "orders_prev_4w": 2
+  },
+  {
+   "country": "Senegal",
+   "orders_this_week": 0,
+   "orders_prev_4w": 1
+  },
+  {
+   "country": "Turkey",
+   "orders_this_week": 0,
+   "orders_prev_4w": 1
+  }
+ ],
+ "calendar": [
+  {
+   "event": "Ramadan 2027 (approximate)",
+   "start": "2027-02-08",
+   "end": "2027-03-09"
+  }
+ ],
+ "settings": {
+  "max_discount_percent": 20,
+  "restock_lead_time_days": 7,
+  "language": "Arabic"
+ },
+ "last_week_actions": []
+}

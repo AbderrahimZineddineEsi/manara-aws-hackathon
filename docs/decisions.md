@@ -410,6 +410,8 @@ Synchronous standby; standby not readable; possible higher write/commit latency;
 
 ## 9. Whole-Region failure (stretch goal #2): B, backup and restore (chosen); C offered as an upgrade
 
+> **Updated by §27.1 and §27.3:** second Region is Frankfurt (main Region UAE); target recovery time is 4 hours.
+
 **Decision:** Keep **copies of the data in a second Region**: RDS automated backups replicated there (snapshots + transaction logs, so point-in-time restore works there) and photos copied by S3 Cross-Region Replication. If our Region fails, **Khalid** rebuilds the store there from a **tested written guide** and points CloudFront at it. The business case shows **C (a running cross-Region read replica)** priced next to B as an option Abu Khalid can choose if he wants more safety.
 
 **Target recovery time:** *still open.* It's made of three parts: **time to notice + waiting time before starting (X) + rebuild time**. It gets an estimate first, then a measured number from the first practice run.
@@ -431,8 +433,8 @@ Synchronous standby; standby not readable; possible higher write/commit latency;
 | Option | Kept ready in 2nd Region | Recovery *(estimate)* | Orders lost | Extra cost/month *(rough, confirm in calculator)* |
 |---|---|---|---|---|
 | A. Nothing | Nothing | AWS decides (hours to days) | Probably none, not guaranteed | $0 |
-| **B. Data copies** | Replicated backups + photo copy | ~1–3 h rebuild | Minutes | ~$1–3 |
-| C. Running DB copy | Cross-Region read replica + photo copy | ~30–60 min | Seconds | ~$15 (≈ SAR 675/year) |
+| **B. Data copies** | Replicated backups + photo copy | ~1–3 h rebuild | Minutes | **$0.52 (≈ SAR 23/year, calculator §26)** |
+| C. Running DB copy | Cross-Region read replica + photo copy | ~30–60 min | Seconds | **$14.03 (≈ SAR 631/year, calculator §26)** |
 | D. DB copy + small app | C + 1 server + load balancer | ~10–20 min | Seconds | ~$40 |
 | E. Office PC | Exports + photos outside AWS, PC kept | ~1–2 h | Since last export | PC kept: ≥ SAR 1,500/year |
 | Active/active | Both Regions take orders | Near zero | — | Ruled out: needs writes to two databases, and the store has one `DB_HOST` (code change) |
@@ -469,7 +471,7 @@ Cross-Region read replicas for MySQL (with higher lag, and cross-Region data tra
 
 - **Target recovery time:** notice + X + rebuild, with numbers.
 - **Will the "store down" alert arrive if our Region fails?** An alarm inside our Region probably won't (*inferred: alarms and SNS topics look per-Region, not stated outright*). An alarm on CloudFront's 5xx error rate in N. Virginia, or a CloudWatch Synthetics canary in another Region, would. Decided at the alerts item.
-- Price C, B's storage and transfer, and the practice run in the Pricing Calculator.
+- ~~Price C, B's storage and transfer in the Pricing Calculator~~ done: B $0.52/month, C $14.03/month (§26). Practice run still unpriced (a few dollars once a year).
 - Organizers: is the DR plan for the client's real setup (other Regions allowed)?
 
 ---
@@ -519,6 +521,8 @@ Cross-Region read replicas for MySQL (with higher lag, and cross-Region data tra
 ---
 
 ## 12. Optional GenAI bonus: AI log-summarizer idea (open discussion note) *(written by agy)*
+
+> **Superseded by §30 (2026-12-04):** the GenAI feature is the weekly AI sales adviser. Product descriptions and this log-summarizer stay as later ideas.
 
 **Idea raised:** Add an on-demand **Lambda + Amazon Bedrock** function that reads and summarizes CloudWatch/Beanstalk logs when requested so Khalid gets a quick overview when debugging instead of spending time reading raw logs (only incurs cost when invoked, could reduce troubleshooting time).
 
@@ -643,6 +647,8 @@ During a bot flood, each server can send 5 queries to the database at once inste
 - Still open: confirm on a real t4g.micro (`free -m`), and with the load test.
 
 ## 14. Scaling trigger: average CPU, scale up fast, scale down slow (chosen; ⚠ flagged for revision)
+
+> **Updated by §27.5:** thresholds are now 40% up / 20% down; the cost argument below was corrected there.
 
 > **⚠ REVISIT:** The metric (CPU) is agreed. The details (bursting and burst charges, why the thresholds are 10% / 4%, flapping, monitoring period) aren't fully understood yet. Go through them again before the slides, and update the thresholds after the load test.
 
@@ -837,7 +843,7 @@ Rules reference *security groups*, not IP addresses, so they keep working as Aut
 
 ## 19. Secrets: Parameter Store (SecureString), referenced by Beanstalk (chosen)
 
-**Decision:** `SECRET_KEY`, `DB_PASSWORD` and `ADMIN_PASSWORD` (protects `/admin/orders`, `app.py:50`; added 2026-12-02, same reasoning) are stored as **SecureString parameters in Parameter Store**. Beanstalk's environment secrets reference them by address, and each server receives them as environment variables when it starts. Non-secret settings (`DB_HOST`, `DB_USER`, `DB_NAME`, `IMAGE_BASE_URL`, `DB_SSL_CA`) stay as plain Beanstalk environment properties. The servers' IAM role may read **only these three parameters**.
+**Decision:** `SECRET_KEY`, `DB_PASSWORD` and `ADMIN_PASSWORD` (protects `/admin/orders`, `app.py:50`; added 2026-12-02, same reasoning) are stored as **SecureString parameters in Parameter Store**. Beanstalk's environment secrets reference them by address, and each server receives them as environment variables when it starts. Non-secret settings (`DB_HOST`, `DB_USER`, `DB_NAME`, `IMAGE_BASE_URL`, `DB_SSL_CA`) stay as plain Beanstalk environment properties. The servers' IAM role may read **only these three parameters** (§28 adds a fourth, the order notifier's database password, and lets the role publish to the order-email topic).
 
 ### Facts that shaped it (verified in the Beanstalk docs unless marked)
 
@@ -1118,3 +1124,385 @@ The Lambda isn't one of the listed should-have/stretch features, so it earns no 
 - AWS yearly total: always-on vs demand-driven parts; On-Demand vs 1-year commitment (EC2 Savings Plan; RDS discounted through Reserved Instances, *to verify*; price a base plan + a possible second plan, check each plan's term).
 - Spending limit for the Budgets alert = expected monthly bill + margin.
 - Confirm max 5 servers: worst case, 5 servers for a month.
+
+## 26. Pricing Calculator results (2026-12-03)
+
+**Region used:** US East (N. Virginia), as a stand-in until the organizers assign one (Region choice to revisit: cheapest vs closest vs Saudi data rules). Prices exclude free tiers. Export: `My Estimate.csv`; variant notes: `estimates.txt`. 1 USD = 3.75 SAR.
+
+### On-Demand estimate (saved)
+
+| Service | Inputs | Monthly |
+|---|---|---|
+| EC2 | 2 × t4g.micro, gp3 8 GB each | $13.54 |
+| RDS MySQL | db.t4g.micro Multi-AZ DB instance, gp3 20 GB, 5 GB extra backup, Database Insights off | $28.43 |
+| Application Load Balancer | 1 ALB, 3 GB processed, 0.1 req/s | $16.45 |
+| Public IPv4 | 5 in-use (2 app servers + 3 for the ALB) | $18.25 |
+| CloudFront | pay-as-you-go, 10 GB, 270,000 HTTPS requests | $1.45 |
+| S3 | 1 GB, 100 PUT, 10,000 GET | $0.03 |
+| CloudWatch | 6 alarms, 1 GB logs | $1.10 |
+| SNS | 1,600 emails (≈1,500 order emails + 100 alarms) | $0.01 |
+| **Total** | | **$79.27/month = $951/year ≈ SAR 3,567/year** |
+
+Calculator matched our hand calculation on every line. Database Insights (Advanced) was on by default and added $18.25/month; we turned it off (alarms use free basic metrics).
+
+### Commitment options (always-on part only)
+
+| Plan | EC2 + disks | RDS + storage | Total/month | SAR/year | Saved |
+|---|---|---|---|---|---|
+| On-Demand | $13.54 | $28.43 | $79.27 | 3,567 | — |
+| 1 yr no upfront: Compute SP + RDS Reserved | $10.19 | $22.08 | $69.56 | 3,130 | SAR 437 (12%) |
+| 1 yr cheapest: EC2 Instance SP + RDS all upfront ($190) | $9.02 | $20.90 | $67.21 | 3,024 | SAR 543 (15%) |
+| 3 yr cheapest: EC2 Instance SP + RDS all upfront ($399) | $6.54 | $16.15 | $59.98 | 2,699 | SAR 868 (24%) |
+
+- Discounts are 27–57% on EC2 and RDS, but only 12–24% on the total: $37.29 of the bill (ALB, IPv4, CloudFront, S3, CloudWatch, SNS) can't be committed.
+- Compute SP vs EC2 Instance SP (1 yr): $1.17/month apart. Compute SP stays valid if we fall back to t3 or change size.
+- **Cost of the On-Demand trial (§5):** ≈$9.71/month more than the 1-yr no-upfront plan, so 1–3 months cost **$10–29 (SAR 36–109)**. Supports §5: the trial is cheap.
+- Not priced: Database Savings Plans (whether db.t4g.micro qualifies is still unknown), RDS 3-yr no upfront.
+
+### Rejected alternatives, priced
+
+| Alternative | Monthly | vs our choice |
+|---|---|---|
+| t3.micro instead of t4g.micro (EC2) | $16.46 | +$2.92 (ARM saves 18%) |
+| Private app servers + 1 NAT Gateway (4 IPv4 $14.60 + NAT $33.08) | $47.68 | +$29.43 (+SAR 1,324/yr), and the single NAT is a SPOF for booting new servers |
+| Private app servers + Regional NAT across 3 AZs (4 IPv4 $14.60 + NAT $98.78) | $113.38 | +$95.13 (+SAR 4,281/yr), more than the whole bill |
+
+Answer to "why are app servers in public subnets?" (§16): the safe private alternative costs more than everything else combined.
+
+### CloudFront: pay-as-you-go in the numbers, Free flat-rate plan as an option
+
+- Estimate uses **pay-as-you-go ($1.45)**. Footnote: the permanent CloudFront free allowance (1 TB + 10M requests/month) makes the real bill $0; the calculator does not subtract it.
+- **Free flat-rate plan ($0)** mentioned as an option: 1M requests + 100 GB/month (we estimate 270,000 and 10 GB); overages not billed; includes AWS WAF (5 rules) and DDoS protection, which would cover the bot-flood gap (§5.13 of the report). Paid tiers: Pro $15, Business $200, Premium $1,000.
+- To check before relying on the Free plan: whether ordinary path invalidations work on it (§22 depends on them); AWS says accounts on the AWS Free Tier can't use flat-rate plans.
+- WAF isn't on the allowed list but comes bundled with CloudFront (allowed); we treat it as acceptable.
+
+### Business case with final numbers
+
+| | Today / year | AWS On-Demand | AWS after 1-yr commitment |
+|---|---|---|---|
+| PC + electricity | SAR 1,980 | — | — |
+| Khalid's time | SAR 6,000 | SAR 600–1,200 | SAR 600–1,200 |
+| AWS bill | — | SAR 3,567 | SAR 3,024–3,130 |
+| **Total** | **SAR 7,980** | **SAR 4,167–4,767** | **SAR 3,624–4,330** |
+| **Saving** | | **40–48%** | **46–55%** |
+
+Internet line excluded on both sides (§25). Outage risk (SAR 18,000 last Ramadan) shown separately as a risk, not a saving.
+
+### DR (§9) and worst case, priced (second Region stand-in: US East (Ohio))
+
+Export: `My Estimate_extended.csv` (groups "DR B", "DR C", "worst case"); notes: `other_estimates.txt`.
+
+| Scenario | Items | Monthly | SAR/year |
+|---|---|---|---|
+| **DR B: data copies (chosen)** | Photo copy in S3 Ohio $0.02 + replicated RDS backups 5 GB $0.48 + transfer to Ohio 1 GB $0.03 | **$0.52** | **≈ 23** |
+| DR C: running DB copy (upgrade) | Read replica db.t4g.micro Single-AZ $11.68 + gp3 20 GB $2.30, + B's photo copy and transfer $0.05 | **$14.03** | **≈ 631** |
+| DR C with 1-yr Reserved replica | $8.47 + $2.30 + $0.05 | $10.82 | ≈ 487 |
+| Worst case: 5 servers all month | +3 t4g.micro On-Demand $20.32 + 3 public IPv4 $10.95 = +$31.27 | **$110.54** in total | — |
+
+- B is cheaper than our §9 guess ($1–3); C is a bit under the guess ($15, SAR 675). §9's argument still holds: C costs SAR 631 every year against a one-off ~SAR 750 worst-case loss.
+- If C replaces B, B's backup copies could be dropped; keeping both adds $0.48.
+- The 1b calculator entry uses Nodes 0 with leftover defaults (db.m4.10xlarge, 100 GB gp2); the price is only the 5 GB backup line. Clean the defaults before sharing the link.
+
+### Still open
+- Spending limit for the Budgets alert (normal $79.27, worst case $110.54).
+- ~~Order-email mechanism (stretch #4)~~ decided in §28: notifier on the app servers, $0.
+- Region revisit (main and DR).
+
+## 27. Decisions of 2026-12-03 (second session): Region, §5 final, §9 target, §14 revision, alerts, nano
+
+### 27.1 Region: UAE main, Frankfurt DR, move to the AWS Saudi Region later (chosen)
+
+**Decision:** The real store runs in **Middle East (UAE), me-central-1**. DR copies (§9 option B) go to **Europe (Frankfurt)**. When the **AWS Saudi Arabia Region** offers every service we use, the store moves there (adoption path / next steps). The hackathon sandbox still uses whatever Region the organizers assign.
+
+**Region prices (calculator, 2026-12-03, `estimates_regions_prices.txt`):**
+
+| Region | EC2 | RDS | ALB | IPv4 | CloudFront | S3 | CloudWatch | SNS | **Monthly** | AWS SAR/year | Saving vs today |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| N. Virginia / Ohio | 13.54 | 28.44 | 16.45 | 18.25 | 1.45 | 0.03 | 1.10 | 0.01 | **79.27** | 3,567 | 40–48% |
+| Bahrain | 16.17 | 33.84 | 20.27 | 18.25 | 1.45 | 0.03 | 1.23 | 0.01 | **91.25** | 4,106 | 34–41% |
+| **UAE (chosen)** | 16.44 | 33.84 | 20.63 | 18.25 | 1.45 | 0.03 | 1.23 | 0.01 | **91.88** | **4,135** | **33–41%** |
+
+CloudFront is priced by where viewers are, not where the origin is, so $1.45 is kept for every Region (the calculator shows the Gulf as "not available" because it lists CloudFront by edge region, not origin).
+
+**Why, business reasons:**
+1. **Customers asked for speed.** The brief: customers abroad want a store that "loads quickly, especially during Ramadan and Hajj", and slide 9 asks for page load time. Pages (not photos) come from the servers, and the UAE is closer than US East to Saudi Arabia, Egypt, Turkey and Indonesia. *No verified latency figures: we say "closer", not "X ms faster".* Cost: +$12.61/month ≈ **SAR 568/year**; the saving vs today stays 33–41%.
+2. **The DR plan works from the UAE.** RDS automated-backup replication (§9 B) is **not supported from Bahrain at all**; from the UAE it goes **only to Frankfurt** (AWS table, verified). So Bahrain is out, and the DR Region is Frankfurt.
+3. **Closes the "notice" gap for free.** CloudFront metrics and alarms always live in N. Virginia (verified). With the store in the UAE, a CloudFront error-rate alarm still fires when the UAE fails (§27.4).
+4. **Vision 2030 story:** the store moves into the Kingdom when the AWS Saudi Region (announced: 3 AZs, $5.3 billion investment; due December 2026, *not confirmed live*) offers our services. Moving is a rebuild from the same written guide the yearly DR practice run trains.
+
+**Not solved by the Gulf choice:** Saudi PDPL. Customer names, addresses and phones stored in the UAE are still a transfer outside the Kingdom, which needs the law's conditions met (*law-firm summaries, not SDAIA's text*). Only the Saudi Region fixes it. Listed as a next step: check PDPL with the client before go-live.
+
+**Rejected:**
+
+| Option | Why not |
+|---|---|
+| N. Virginia main | A failure there also kills the CloudFront alarm; far from every customer. |
+| Ohio main, N. Virginia DR | Cheapest, no rework, closes the alarm gap. Loses on the customers' stated need (speed) and on the local story ("why are a Madinah shop's servers in America?"). |
+| Bahrain main | Cheaper than the UAE by $0.63/month, but RDS backup replication isn't supported from Bahrain, so §9 B fails. |
+| AWS Saudi Region now | Not confirmed live; not in the backup-replication table; prices and launch services unknown. |
+
+**Still open:** re-price in the calculator for the UAE: commitment plans, worst case (5 servers), DR B and C with Frankfurt. The 3 AZs (§6) are available in the UAE (me-central-1 launched with 3 AZs, *to confirm in the console*).
+
+### 27.2 §5 final: start On-Demand, commit after measuring (chosen)
+
+**Correction:** the 1-year **no-upfront** plans have no starting bill, so "avoid a big bill at the start" is not an argument. Only the cheapest plan has an upfront ($190 for the database).
+
+**What the client is told:** *"We run 1–3 months without commitment to measure real usage, through Ramadan, then set the plan to the size the store actually needs. The measurement costs at most SAR 109."*
+
+- Trial cost vs 1-year no upfront: $9.71/month → 1 month SAR 36, 3 months **SAR 109** (vs cheapest 1-year: SAR 136). *us-east-1 figures; re-price for the UAE.*
+- The commitment it avoids guessing: about **$311/year (SAR 1,166)** (server plan $8.91 + database reservation $17.01 per month), owed even if he stops. The database reservation is tied to the instance size.
+- The trial doesn't raise the discount rate. It avoids committing to the wrong size and can **reveal a smaller one** (t4g.nano, §27.6). Real Ramadan data also makes a 3-year plan defensible (SAR 868/year saved vs SAR 437–543 for 1-year).
+
+### 27.3 §9 target recovery time: 4 hours, with free parts ready in Frankfurt (chosen)
+
+**Target:** store back within **4 hours**, with **minutes of orders lost**.
+
+| Part | Time | How |
+|---|---|---|
+| Notice | ~15 min | CloudFront error-rate alarm in N. Virginia (§27.4) |
+| Wait (X) | 1 h | Most Region problems are partial and short. Starting too early means moving orders back afterwards (a second migration with downtime). |
+| Rebuild | ~1–2 h | Estimate; replaced by the measured time from the yearly practice run |
+| Margin | rest | |
+
+- Business check: 4 h at the peak ≈ SAR 1,500, once, in a rare event. C costs SAR 631 every year (us-east-1 price) and saves only part of that. B still wins.
+- "Minutes of orders" is not verified: AWS gives no lag figure, only that copies start "as soon as they are ready". The practice run measures it.
+
+**Rule: everything free sits ready in Frankfurt; paid parts are created only during recovery.**
+
+| Needed for the rebuild | Fix | Cost |
+|---|---|---|
+| Secrets (Parameter Store is per Region: *implied by per-Region limits, not stated*) | Same SecureString parameters created in Frankfurt now, incl. the CloudFront secret header (§4). Guide: "when a secret changes, update both". Practice run checks they match. | $0 |
+| App bundle (Beanstalk bucket is per Region, verified) | Beanstalk application created in Frankfurt; each new version uploaded there too, no environment running | cents |
+| Network, security groups, DB subnet group | Created in Frankfurt now | $0 (no NAT, no servers) |
+| Photo-refresh Lambda | Not needed during an outage (photos still served); Khalid invalidates by hand if a photo changes mid-outage | $0 |
+
+All console work: no CloudFormation, no Route 53.
+
+### 27.4 Alerts added to §24 (chosen)
+
+> **UAE amounts in §27.8:** $104 (forecast and actual) and $128 replace $90 and $111 below.
+
+| Alert | Fires when | Khalid | Abu Khalid |
+|---|---|---|---|
+| Budget: **forecast > $90** | AWS predicts the month ends above $90. Needs ~5 weeks of history (verified), so silent in month 1 | ✔ | ✔ |
+| Budget: **actual > $90** | Once per month, when spend so far passes $90 (usually near month end) | ✔ | ✔ |
+| Budget: **actual > $111** | Spend passes our own worst case (5 servers, $110.54): something we didn't design for, e.g. a bot flood | ✔ | ✔ |
+| **More than 2 servers** | Load balancer healthy-server count > 2 for 15 min (same free metric as "store down") | ✔ | |
+| **Store down from outside the Region** | CloudFront 5xx error rate high (alarm in N. Virginia) | ✔ | ✔ |
+
+- **Why $90 (us-east-1; UAE amounts $104 / $128 in §27.8):** $79.27 + $10.73, and one extra server all month costs ~$10.42 (instance + disk $6.77, IPv4 $3.65). "The bill now holds about one extra server." *Amounts are us-east-1: re-derive for the UAE after re-pricing (expected bill + one server's month).*
+- **Why the budget can't catch a 3rd server:** a 3rd server costs ~$0.34/day; a 3-day spike adds ~$1. Budget data updates up to 3 times a day (verified); actual alerts fire once per period (verified).
+- **Why a 3rd server is worth a look:** our estimate says it should never be needed (§14), so it means a bug, bots, or the estimate is wrong. Technical check → Khalid only. A deploy that briefly adds servers can trigger it; Khalid is usually the one deploying (same reasoning as §24).
+- **Server-count options rejected:** Beanstalk email notifications (AWS: scaling events don't trigger them); Beanstalk `Instances*` metrics (charged as custom metrics); Auto Scaling launch emails (one per server incl. replacements and the failure test; "best effort"); Auto Scaling group metrics (free once enabled, but on the group Beanstalk manages; not verified that Beanstalk leaves the setting alone).
+- Budget alerts without actions are free (verified). New alarms: $0.10/month each.
+
+### 27.5 §14 revised: thresholds 40% / 20%, option A for the 10× question (chosen)
+
+- **Correction to §14 reason 2.** Paying for CPU above the baseline costs **$0.040 per vCPU-hour**; getting the same vCPU from extra t4g.micro servers costs **$0.071** (5 servers × $0.0143/h, each giving 0.2 vCPU free). Bursting is cheaper, so the threshold can't be justified by cost. Details: `docs/scaling-explainer.md`.
+- **New basis: speed and safety.** If one of 2 servers dies, the survivor's CPU doubles. Each server should stay below about half of "too busy". **Scale up at average CPU > 40% for 5 min; scale down below 20%** (flapping check: 20% × 1.5 = 30% < 40%). 40% is a common starting point, *not an AWS figure*; the load test replaces it with the CPU level where pages start to slow.
+- **Option A for the must-have "capacity is added at 10×":** at 10× (≈1.7 requests/s) each server runs at ~0.5% CPU, so no rule fires. The 2-server floor is sized to carry 10× with room to spare; automatic scaling covers traffic far beyond the estimate, an expensive page or a bug. The load test pushes past the threshold to show it firing. *Fallback if a judge insists on the literal wording: scale on store-wide request count (adds servers that serve no one, climbs to the max; ~$2 per Ramadan).*
+- Trade-off accepted: the load test must push ~266 requests/s for the store (vs ~66 at 10%) to show scaling.
+- Cooldown 360 s, 5-min periods: unchanged.
+
+### 27.6 t4g.nano: candidate after the trial, not now (chosen)
+
+- t4g.nano: 2 vCPU, **0.5 GiB**, 5% baseline (verified). Saving ≈ **$6.13/month (≈ SAR 276/year)** if half the micro price (*to confirm in the calculator*); disks and IPv4 unchanged.
+- **CPU is not the limit:** peak ≈ 0.5% CPU vs a 5% baseline, so nano doesn't make scaling fire either.
+- **Memory is the only question:** OS, nginx, Beanstalk helpers and 5 workers (~38 MB each, measured) in 512 MB. Helpers not measured. If memory runs out, the system kills workers: an hour of that in Ramadan (~SAR 375) costs more than a year of nano savings.
+- **Plan:** start on micro, measure memory (`free -m`) during the trial months (§27.2), switch to nano **before committing** if it fits.
+
+### 27.7 Vision 2030 (slide 8)
+
+| Pillar | What the project does | Figure (*from news/analysis sites; check on vision2030.gov.sa*) |
+|---|---|---|
+| Thriving Economy: digital transformation of small businesses | A family shop runs on the cloud for ~SAR 4,100/year, cheaper than today | SME share of GDP: ~20% → 35% target by 2030 (22.9% in 2024) |
+| Vibrant Society: pilgrims and visitors | Pilgrims keep ordering after going home; the store stays up at Ramadan and Hajj peaks | 30 million Umrah visitors by 2030 (16.9 million foreign in 2024) |
+| Ambitious Nation: local skills and jobs | Khalid becomes a cloud-capable local engineer; the design and guide can be reused by other Madinah shops | — |
+| Data in the Kingdom | Plan moves to the AWS Saudi Region | AWS investment announced: $5.3 billion |
+
+### 27.8 UAE prices (calculator, 2026-12-03, `estimates_UAE.txt`, export `My Estimate(2).csv`): these replace §26 for the slides
+
+**Normal month, On-Demand: $91.88** (EC2 $14.89 + disks $1.55; RDS $27.74 + storage $5.58 + backup $0.52; ALB $20.63; IPv4 $18.25; CloudFront $1.45; S3 $0.03; CloudWatch $1.23; SNS $0.01). Can't be committed: $41.60 (ALB, IPv4, CloudFront, S3, CloudWatch, SNS) + disks and DB storage.
+
+**Commitment options (always-on part):**
+
+| Plan | EC2 + disks | RDS + storage/backup | Total/month | SAR/year | Saved/year |
+|---|---|---|---|---|---|
+| On-Demand | $16.44 | $33.84 | **$91.88** | 4,135 | — |
+| 1 yr no upfront: Compute SP + RDS Reserved | $13.81 | $26.10 | **$81.51** | 3,668 | SAR 467 (11%) |
+| 1 yr cheapest: EC2 Instance SP + RDS all upfront ($226) | $10.89 | $24.93 | **$77.42** | 3,484 | SAR 651 (16%) |
+| 3 yr cheapest: EC2 Instance SP + RDS all upfront ($479) | $7.97 | $19.41 | **$68.98** | 3,104 | SAR 1,030 (25%) |
+
+- Compute SP vs EC2 Instance SP (1 yr): $2.92/month apart in the UAE (vs $1.17 in us-east-1). Compute SP only matters if we leave the t4g family (t3 fallback); the trial settles that before committing, so the Instance SP becomes the better choice. *An EC2 Instance SP covers every size of one family in one Region, so a switch to t4g.nano stays covered (general knowledge, not re-checked).*
+- **Trial cost (§27.2), UAE:** $10.37/month vs 1-yr no upfront → 1 month SAR 39, **3 months SAR 117** (SAR 163 vs the cheapest 1-yr). Commitment avoided: ($12.26 + $20.00) × 12 = **$387/year ≈ SAR 1,452**.
+- **t4g.nano (§27.6), UAE:** $0.0051/h, exactly half of micro → 2 servers $7.45 vs $14.89 = **$7.44/month saved ≈ SAR 335/year**.
+
+**Worst case (5 servers all month):** +3 × t4g.micro $22.34 + 3 disks ≈ $2.33 + 3 IPv4 $10.95 = **+$35.61 → $127.49/month** (calculator: EC2 group $24.66 incl. disks).
+
+**DR (second Region: Frankfurt):**
+
+| Scenario | Items | Monthly | SAR/year |
+|---|---|---|---|
+| **DR B (chosen)** | S3 photo copy $0.03 + replicated RDS backups 5 GB $0.515 + transfer UAE→Frankfurt 1 GB $0.085 | **$0.63** | **≈ 28** |
+| DR C, On-Demand | Replica db.t4g.micro Single-AZ $13.87 + gp3 20 GB $2.74 + photo copy & transfer $0.12 | **$16.73** | **≈ 753** |
+| DR C, 1-yr Reserved no upfront | $9.20 + $2.74 + $0.12 | $12.06 | ≈ 543 |
+| DR C, 1-yr all upfront ($104) | $8.67 + $2.74 + $0.12 | $11.53 | ≈ 519 |
+
+§9 still holds: C costs ≈ SAR 753 **every year**, about the same as one worst-case Region outage handled by B (≈ SAR 750, once, in a rare event).
+
+**Budget alerts, UAE amounts (replace §27.4's us-east-1 amounts):** one extra server all month = $7.45 + $0.78 disk + $3.65 IPv4 ≈ **$11.88**.
+- Forecast > **$104** and actual > **$104** ($91.88 + one extra server).
+- Actual > **$128** (beyond our own worst case, $127.49).
+
+**Business case, UAE:**
+
+| | Today / year | AWS On-Demand | 1 yr no upfront | 1 yr cheapest | 3 yr cheapest |
+|---|---|---|---|---|---|
+| PC + electricity | SAR 1,980 | — | — | — | — |
+| Khalid's time | SAR 6,000 | 600–1,200 | 600–1,200 | 600–1,200 | 600–1,200 |
+| AWS bill | — | 4,135 | 3,668 | 3,484 | 3,104 |
+| **Total** | **SAR 7,980** | **4,735–5,335** | **4,268–4,868** | **4,084–4,684** | **3,704–4,304** |
+| **Saving** | | **33–41%** | **39–47%** | **41–49%** | **46–54%** |
+
+Internet line excluded on both sides (§25). Outage risk (SAR 18,000 last Ramadan) shown separately.
+
+## 28. Order email (stretch goal #4): a small notifier on the app servers, sending through SNS (chosen 2026-12-03; revised the same day)
+
+**Decision:** A small script, the **order notifier**, runs as a second process on every app server, declared in our Procfile (`notifier: python notifier.py`). Every minute it emails Abu Khalid, through an **SNS topic** he subscribes to, **every order not yet emailed**, and records each one it sends in a table, `notified_orders`. The store's code is not changed. Cost: **$0 extra** (emails ≈ $0.01/month, already in the calculator estimate).
+
+**Revised the same day (third session):** the first version kept only the last order number emailed and sent the orders above it. That can skip an order for good (first row of "Rejected"). The notifier now records every order it emails and sends any order missing from that record. Chosen over "only email orders older than 2 minutes" (second row of "Rejected").
+
+### How it works
+Every minute, on every server:
+1. **Connect** to the database as the user `notifier`, with `wait_timeout = 120` for this connection (see "If a server dies mid-send" below).
+2. **Find the orders not yet emailed:** every order with no row in `notified_orders`, oldest first, with its items (product, quantity, price), customer name, country, total and time.
+3. **For each order: record, send, commit.**
+   1. Insert its order number into `notified_orders`. The number is the table's primary key, so the database accepts it only once. If another server is recording the same order at that moment, this insert waits until that server finishes. If it committed, the insert is refused as a duplicate and this server skips the order. If its transaction was cancelled, the insert goes through and this server sends the order.
+   2. Publish one SNS email for the order, with a short time limit on the call (about 10 seconds).
+   3. Commit. Only now does the order count as emailed. If anything fails before this point (SNS error, database failover, crash), the record is cancelled with the transaction, and the next run sends the order.
+4. Close the connection and wait a minute.
+
+**Why no order can be missed:** an order that is still being saved (not yet committed) is invisible to the notifier, but it is not passed over. It has no row in `notified_orders`, so the next run finds it. The order in which checkouts finish no longer matters.
+
+**If a server dies mid-send:** if it is stopped normally (as in the judge's test), its connection closes and its unfinished record is cancelled at once. If it loses power, the database is not told and keeps the record locked until the connection has been silent for `wait_timeout`, which is 8 hours by default in MySQL. Until then, the other servers wait on that order, give up after MySQL's 50-second lock wait, and try again every minute. With 120 seconds on the notifier's connection, the record is released within about 2 minutes and another server sends the order.
+
+**Summary setting:** instead of one email per order, the notifier can send at most one email per hour (or per day) listing every order not yet emailed, and record them all. The send times in `notified_orders` show when the last email went out, so no scheduler service is needed.
+
+### What changes, besides the script
+- Procfile: one extra line. AWS: a Procfile can "specify one or more commands", and Elastic Beanstalk "monitors these processes and restarts any process that terminates".
+- Database: the table `notified_orders` (order number as primary key, time sent). At cutover (§23), after the data load and before the store opens: create it, fill it with every existing order number so the 60 past orders count as handled, and **only then** give the `notifier` user access to it. The notifier cannot read the table before it is filled, so it can never email the past orders.
+- Database user `notifier`: `SELECT` on `orders`, `order_items` and `products`; `SELECT` and `INSERT` on `notified_orders`. Nothing else: it cannot change or delete any row.
+- Parameter Store: that user's password (SecureString), passed to the notifier like the store's own secrets (§19).
+- IAM: the servers' role may also read that parameter and publish to the order topic, and nothing more.
+- SNS: topic `dar-al-oud-orders`; Abu Khalid confirms his subscription once (AWS: "You must confirm the subscription before the email address can start to receive messages").
+
+### Why: business reasons
+1. **Abu Khalid sees the whole order on his phone** (items, customer, total) within about a minute, without logging into the orders page.
+2. **$0 extra.** It runs on servers that already run all the time, and they are the only place that can already reach both the database (§17) and the internet (§16, public IPs).
+3. **Never misses an order.** Any order missing from the record is sent on the next run, whatever order checkouts finish in and whatever happens to a server mid-send. The worst case is the same order emailed twice.
+4. **It can't break the store.** It is a separate process; if it crashes, Beanstalk restarts it and the store keeps selling. A database failover (§7) only delays emails by a minute. Its database user can only read orders and add rows to its own table.
+5. **Khalid can check it.** `notified_orders` shows when each order was emailed, so "did the email for order 73 go out?" has a one-line answer.
+6. **Allowed by the brief:** the brief's own GenAI example is "a separate small tool … [that] saves them to the database, without changing the store's code".
+
+### Downsides accepted
+- **Every app server can read the notifier's password and publish to the order topic.** The password opens no data the store's own database user can't already read. A break-in on a server could send Abu Khalid fake order emails.
+- **A rare duplicate:** a crash after the email is sent but before the commit sends that order again.
+- **The record grows** by one small row per order (a few thousand a year), and each run checks all orders against it: milliseconds at this size. If it ever matters, the check can be limited to recent orders.
+
+### Paid alternative: the same notifier on its own small server, ≈ $8.15/month (SAR 367/year)
+t4g.nano $3.72 (UAE, $0.0051/h) + public IPv4 $3.65 + 8 GB disk $0.78, in an Auto Scaling group of exactly 1. It keeps the notifier apart from the store's servers and deploys. Not chosen: on the app servers it is already a separate process, and a store outage means there are no orders to report.
+
+### Rejected (all checked against AWS or MySQL documentation, or prices)
+| Option | Why not |
+|---|---|
+| **Remember only the last order number emailed, and send the orders above it** (this decision's first version) | Order numbers are handed out when an order is inserted, but an order becomes visible only when it is committed, after its items are saved (`checkout()` in `app.py`). If order 62 commits while order 61 is still being saved, the notifier emails 62, moves past 61 and never emails it. It takes two checkouts within milliseconds, so it is rare, but most likely at the Ramadan peak, and a missing email goes unnoticed. The lock in that version didn't help: checkouts never touch it. MySQL: "If a transaction that generated auto-increment values rolls back, those auto-increment values are “lost”", so numbers are taken before the commit. |
+| Same, but only email orders older than 2 minutes | Safe only because gunicorn stops a request after 30 seconds (its default; §13 doesn't change it), so an order is committed or cancelled within about 30 seconds of getting its number. Raising that timeout later would silently bring the missed emails back. It also adds 2 minutes to every email. |
+| Remember the last order number in Parameter Store | The same skipped-order problem. A database restore puts the orders back in time but not the number, so new orders that reuse numbers would be skipped. The servers would also need write access to Parameter Store. |
+| Lambda triggered by the store's "Order … placed" log line (CloudWatch Logs subscription) | The store writes that line through Python logging, which goes to the error stream ("otherwise, sys.stderr will be used"). AWS: Beanstalk captures a process's standard output and error streams in **separate** log files, and by default streams only `web.stdout.log`. The line would not reach CloudWatch without extra log configuration. |
+| A second Lambda inside the VPC to read order details | Needs a database login. IAM database login "requires … between 300 and 1000 MiB extra memory on your database"; our db.t4g.micro has 1 GiB in total. A password in the function's settings goes against §19. |
+| Lambda inside the VPC + SNS VPC endpoint | Still needs a trigger (above). The endpoint costs $0.0121 per hour per AZ in the UAE (AWS price list) = **$8.83/month per AZ**. |
+| Lambda on a timer | Needs EventBridge. The brief: "Every service below is enabled in your sandbox account; anything else is blocked." |
+| DMS change capture → S3 → Lambda | Works without touching the servers, but needs binary-log settings (`binlog_format=ROW`, longer binlog retention), a replication instance billed every hour, and handling of change files: too much for one email. |
+| Changing the store to send the email | Not allowed: the store may not be rewritten. |
+
+### Facts checked
+- MySQL, "Locks Set by Different SQL Statements in InnoDB": an insert "sets an exclusive lock on the inserted row", and "If a duplicate-key error occurs, a shared lock on the duplicate index record is set". A second insert of the same number is queued until the first transaction ends. If three or more servers wait on the same order and the first is cancelled, MySQL's own example ends in a deadlock between the waiters: MySQL cancels one, the other records and sends the order, and the cancelled one finds it recorded on its next run.
+- MySQL 8.0 default: "interleaved lock mode (innodb_autoinc_lock_mode=2)", in which "multiple statements can be generating numbers at the same time".
+- `wait_timeout`: "The number of seconds the server waits for activity on a noninteractive connection before closing it", and it can be set per connection. *(From a summary of the MySQL page, not a word-for-word read; the stuck-record test below confirms it.)*
+- SNS Publish: "Subjects must be UTF-8 text with no line breaks or control characters, and less than 100 characters long", so an Arabic subject line is allowed.
+
+### To check on build day
+- Place a test order: one email arrives within about a minute, and only one, with 2 servers running.
+- Place several orders quickly from two different browsers: each is emailed exactly once.
+- Stop one server during a test: no order is missed.
+- Stuck-record test, in two Session Manager `mysql` sessions as the admin user. First session: `SET SESSION wait_timeout = 120; START TRANSACTION; INSERT INTO notified_orders VALUES (999999, NOW());`, then leave it idle. Second session, after about 2 minutes: the same insert goes through at once, because the first session was closed and its insert cancelled (tried earlier, it waits and gives up after 50 seconds). Delete the test row afterwards.
+
+## 29. "Store down" when the servers look healthy (database down, bad update, Region down): one CloudFront error-rate alarm (chosen, 2026-12-03)
+
+**The gap:** `/health` never touches the database (§20), so if only the database fails, the servers stay "healthy" and the "healthy servers = 0" alarm (§24) stays quiet. Every page then fails: the store answers **503 "We'll be right back"** when the database is unreachable (`app.py`, error handler for `OperationalError`).
+
+**Decision:** Abu Khalid's "store down" email for these cases comes from **one alarm on CloudFront's `5xxErrorRate`** (the §27.4 alarm, now fully defined):
+
+| Setting | Value |
+|---|---|
+| Metric | CloudFront `5xxErrorRate`, statistic Average (AWS: "the percentage of all viewer requests for which the response's HTTP status code is 5xx"; CloudFront metrics "don't incur any additional cost") |
+| Where | US East (N. Virginia), where CloudFront metrics are sent, so it also works when the UAE Region is down |
+| Fires when | **≥ 75% in 2 consecutive 5-minute periods** |
+| Missing data | **notBreaching** (no visitors = no data = nobody affected) |
+| Email | SNS to **Khalid and Abu Khalid**: "STORE DOWN: most customers get an error page". The description tells Abu Khalid to call Khalid, or the trusted person Khalid named (§24 hand-over item). |
+| Cost | $0.10/month for the alarm |
+
+Unchanged: Khalid's own alerts tell him the **cause** sooner: database failover and shutdown events (RDS-EVENT-0013/0015/0049, 0004), the in-Region 5xx alarm, and "healthy servers = 0" (§24).
+
+### Why: business reasons
+1. **It measures what costs money: customers who can't buy.** One alarm covers every way the whole store can fail while the servers look fine: database down, a bad update on every server, the UAE Region down.
+2. **Abu Khalid is not emailed about things that fix themselves.** A Multi-AZ failover gives errors for about 1–2 minutes, plus a few minutes of address change (AWS, RDS-EVENT-0015: "DNS propagation may take a few minutes"). To fire, errors must stay at ≥ 75% for two whole 5-minute periods: an outage shorter than about 7 minutes can never do that. False alarms would teach the owner to ignore the email (§24).
+3. **A real outage reaches him within about 15 minutes.** At the peak rate (≈ SAR 375/hour) that's under SAR 100, and Khalid is already alerted earlier with the cause.
+4. **75%, not 50%:** a store-wide failure makes nearly every page fail. One broken server out of two makes about half fail; that is Khalid's problem (in-Region 5xx alarm, §20), not an owner emergency.
+
+### Rejected
+| Option | Why not |
+|---|---|
+| Load balancer 5xx count alarm to both | A count, not a share: one threshold can't fit a quiet night and a Ramadan peak. It repeats this alarm and fails with the Region. |
+| Database events also to Abu Khalid | A failover fixes itself in 1–2 minutes, so he'd be emailed about things already fixed. Misses "database up but unreachable" (wrong password or rule). |
+| Health check that tests the database | Rejected in §20: it turns a 2-minute failover into a longer outage. |
+| Shorter window (e.g. one 5-minute period) | A failover plus the address change could reach 75% in one period: a false emergency for the owner. |
+
+### Build-day check (optional, if time allows)
+Remove the app servers' database rule for about 15 minutes outside the demo: the email should arrive; put the rule back.
+
+## 30. GenAI bonus: a weekly AI sales adviser email (chosen 2026-12-04)
+
+**Decision (feature chosen by the team; design, model and prompt by Claude, to review):** every Saturday at 08:00 Riyadh time, Abu Khalid and Khalid receive one email in Arabic with **at most 5 actions** drawn from the week's sales: restock before stock or a season runs out, make a gift pack from products bought together (and add a slow seller to it), put a time-limited discount on a slow seller, watch an unusual change, and follow up on last week's advice. A third process on the app servers (`adviser: python adviser.py`, like the order notifier in §28) builds a summary of sales totals with SQL, sends it with a system prompt to **Claude Opus 5.5 on Amazon Bedrock** (global cross-Region inference profile `global.anthropic.claude-opus-5-5`, called from me-central-1), checks the JSON answer, and publishes the email through SNS. **It only suggests:** it never changes prices, stock or products. Full design: `docs/genai-adviser.md`; prompt `genai/adviser-system-prompt.md`; answer schema `genai/adviser-output-schema.json`; sample input from the starter data `genai/sample-input-2026-10-17.json`.
+
+### Facts that shaped it
+- Brief, Phase 1 slide 5: "an idea for using Amazon Bedrock to help the shop, such as product descriptions in customers' own languages. Say which model you would use, why, and what the customer experiences." Phase 2 stretch #5 is worded for product descriptions specifically.
+- Starter data (`genai/build_sample_input.py`, as of 17 Oct 2026): 39 of 60 orders hold more than one product; BKH-003 (Bakhoor Rose) and BKH-004 (electric burner) were bought together in 2 orders over 26 weeks, lift 10.5; ACC-001 (Misbaha) sold none in 12 weeks with 120 in stock; OUD-004 (Royal Oud Blend) made 5 of its 7 sales in Ramadan 2026 and has 12 left.
+- Bedrock model card (verified 4 Dec 2026): Opus 5.5 launched 22 Sep 2026; in me-central-1 available through Global inference only; structured outputs supported on bedrock-runtime. Bedrock data protection page: model providers have no access to customer prompts and completions.
+- EventBridge is not on the menu (§28), and a Lambda inside the VPC has no route to Bedrock or Parameter Store without NAT or endpoints (§16, §28).
+
+### Why: business reasons
+1. **Value every week, not only during failures:** what to reorder before Ramadan, what to bundle, what sits unsold. The owner gets it in a few minutes on his phone, with the numbers behind each point.
+2. **$0 of extra infrastructure, about SAR 25 a year** of model use (estimate: about 7,000 input and 5,000 output tokens a week at Anthropic's list price; Bedrock's price not checked).
+3. **Safe by design:** the adviser's database user reads orders through a view without names, emails or addresses, may write only its own table, and cannot change the store. Nothing personal leaves the database, which makes global routing acceptable.
+4. **No change to the store's code:** a separate process with its own database user, restarted by Beanstalk if it stops.
+
+### Model: why Claude Opus 5.5
+- The task is judgment over numbers (stock vs lead time and seasons, packs, when a discount helps) written in clear Arabic: strongest reasoning wins, and once a week makes it cheap.
+- Rejected for now: Sonnet 5.5 (saves about SAR 12 a year; the fallback if Opus is unavailable in the sandbox Region), Haiku 5.5 (cheapest, weaker on multi-step reasoning), Amazon Nova Pro (in-Region in the UAE; plan B if sales totals must stay in the UAE), Fable 5.2 (about twice Opus's price for no needed gain).
+
+### Rejected
+| Option | Why not |
+|---|---|
+| A Lambda on a weekly timer | Needs EventBridge, which is blocked |
+| A Lambda inside the VPC | No route to Bedrock or Parameter Store without NAT or VPC endpoints (about $8.83 a month each per zone, §28) |
+| Let the AI change prices or stock itself | A wrong suggestion would change the live store with nobody checking; the owner decides |
+| Send raw orders with customer names and emails | Not needed for the advice; the view hides them from the adviser entirely |
+| A daily email | Too frequent for a shop with a few orders a week; weekly matches how often stock is reordered |
+| Product descriptions as the only GenAI feature | Still a good idea (kept as a next step); the team chose the adviser for its weekly business value |
+
+### Still open
+- Phase 2 points: stretch #5 is worded for product descriptions; ask the organizers whether another Bedrock tool counts. Descriptions can reuse the same plumbing if needed.
+- Bedrock access in the sandbox Region (Opus 5.5 or Sonnet 5.5), the exact IAM resources for a global inference profile, and the structured-outputs request field, on build day.
+- Effort medium (default) vs high; prompt test with the sample input; a native speaker checks the Arabic.
+- Season dates in the adviser's calendar are projections; update yearly.

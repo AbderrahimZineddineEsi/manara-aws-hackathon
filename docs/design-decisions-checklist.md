@@ -10,11 +10,11 @@ Format: `- [ ] Question` then `Decision:` and `Why:` lines to fill in.
   Decision: subnets in 3 AZs · Why: subnets are free and give Auto Scaling more places to replace servers; per-AZ paid parts (minimum servers, NAT) are decided separately (see `decisions.md` §6)
 - [x] Single-AZ or Multi-AZ for the database?
   Decision: Multi-AZ DB instance (one standby) · Why: automatic failover after a short pause, no confirmed order lost, no one has to act at night (see `decisions.md` §7)
-- [ ] Minimum and maximum number of app servers?
+- [x] Minimum and maximum number of app servers?
   (Min = fewest ever running, so one can fail. Max = hard cap that limits the bill during a bug or attack.)
-  Decision: **min 2, max 5** (max provisional) · Why: 2 meets "survive one failure"; a 3rd adds no needed capacity and can't survive what the database can't (see `decisions.md` §8)
+  Decision: **min 2, max 5** (max confirmed 2026-12-03: worst case $110.54/month priced) · Why: 2 meets "survive one failure"; a 3rd adds no needed capacity and can't survive what the database can't (see `decisions.md` §8)
 - [x] Plan for a whole-Region failure (stretch goal)? Target recovery time?
-  Decision: **B, data copies in a 2nd Region** (replicated RDS backups + S3 replication); Khalid rebuilds from a tested guide, practised yearly; C shown as an upgrade · **Target time still open** (notice + wait + rebuild) · Why: protects the data in the worst case for ~$1–3/month; C costs more per year than the downtime it saves (see `decisions.md` §9)
+  Decision: **B, data copies in a 2nd Region** (replicated RDS backups + S3 replication); Khalid rebuilds from a tested guide, practised yearly; C shown as an upgrade · **Target: 4 h, minutes of orders** (notice 15 min + wait 1 h + rebuild 1–2 h); free parts pre-built in Frankfurt (see `decisions.md` §27.3) · Why: protects the data in the worst case for ~$1–3/month; C costs more per year than the downtime it saves (see `decisions.md` §9)
 
 ## Sizing and scaling
 
@@ -65,12 +65,12 @@ Format: `- [ ] Question` then `Decision:` and `Why:` lines to fill in.
 
 ## Cost
 
-- [ ] On-Demand, Savings Plan, or a mix for the always-on part?
-  Decision: ·  Why:
+- [x] On-Demand, Savings Plan, or a mix for the always-on part?
+  Decision: **On-Demand for 1–3 months (through Ramadan), then commit to the measured size** · Why: costs at most SAR 109; avoids locking ~SAR 1,166/year into a guessed size; may reveal a smaller size (nano) (see `decisions.md` §27.2)
 - [x] Which items to include in the comparison (internet line, Khalid's time, downtime cost)?
   Decision: **PC + electricity = savings; internet line left out of both sides; Khalid's time 10 h → ~1–2 h/month (provisional); downtime shown as a risk priced at SAR 375/h, not as a saving** · Why: honest numbers a judge can't knock down (see `decisions.md` §25)
-- [ ] Spending limit for the alert?
-  Decision: ·  Why:
+- [x] Spending limit for the alert?
+  Decision: **monthly budget, alerts at forecast > $104, actual > $104, actual > $128 (UAE)** (+ server count > 2 alarm to Khalid) · Why: $90 ≈ normal bill + one extra server all month; $111 = beyond our own worst case; a budget can't catch short scaling, so a server-count alarm does (see `decisions.md` §27.4; UAE amounts in §27.8)
 
 ## Operations
 
@@ -78,6 +78,11 @@ Format: `- [ ] Question` then `Decision:` and `Why:` lines to fill in.
   Decision: **SNS email. Both Khalid + Abu Khalid: store down (healthy servers = 0), spending limit. Khalid only: Beanstalk health, 5xx, DB events, photo-Lambda errors** · Why: store-down only when nothing automatic can fix it; Abu Khalid as backup (calls Khalid's named trusted person); Beanstalk health turns red on deploys, so not to the owner; spending is the owner's business and may signal an attack (see `decisions.md` §24)
 - [x] How do we access servers without SSH?
   Decision: **Logs-first workflow + Systems Manager Session Manager enabled for break-glass / build-day inspection and one-off VPC tasks** *(written by agy)* · Why: port 22 stays closed with no SSH keys (Must-have #6), avoids config drift from hand-patching scaling servers, and keeps an IAM-gated terminal escape hatch for build day and private-RDS tasks · **Revisit note:** Session Manager requires outbound HTTPS (port 443) to AWS SSM — revisit once the private-subnet / NAT decision is made (see `decisions.md` §11)
+- [x] How does Abu Khalid get an email for every new order (stretch #4)?
+  Decision: **order notifier as a second process on the app servers (Procfile), emailing through SNS; it records each emailed order in a table (`notified_orders`) and sends any order not in it; $0** · Why: the whole order on his phone within a minute; no missed order whatever order checkouts finish in (a "last order number" marker can skip one); runs where the database and the internet are already reachable; a crash can't stop the store (see `decisions.md` §28)
+
+- [x] GenAI bonus: which feature, and which model?
+  Decision: **weekly AI sales adviser email**: every Saturday 08:00, a process on the app servers sends the week's sales totals to **Claude Opus 5.5 on Amazon Bedrock** and emails Abu Khalid up to 5 actions in Arabic (restock, packs, discounts, follow-up) through SNS; it only suggests · Why: weekly business value for the owner, $0 infrastructure and about SAR 25 a year, no customer details leave the database, no store code change; a timed Lambda needs EventBridge (blocked) (see `decisions.md` §30, `docs/genai-adviser.md`)
 
 ## Service discussions (from the service shortlist)
 
@@ -89,8 +94,15 @@ Format: `- [ ] Question` then `Decision:` and `Why:` lines to fill in.
 
 ## Open discussion notes *(written by agy)*
 
-- **Optional GenAI bonus — AI log-summarizer idea:** On-demand `Lambda` + `CloudWatch Logs` + `Amazon Bedrock` to summarize logs when Khalid debugs, vs. Bedrock product descriptions in customers' languages (Stretch Goal #5). Not yet decided; see `decisions.md` §12.
-- **Next step:** Pricing Calculator session (I prepare inputs, user enters them): AWS yearly total, On-Demand vs commitment, spending limit, max-5 worst case. Then summaries, diagram, slides, video.
+- **GenAI bonus: decided 2026-12-04**, see the ticked item under Operations and `decisions.md` §30. *(Earlier note:)* **AI log-summarizer idea:** On-demand `Lambda` + `CloudWatch Logs` + `Amazon Bedrock` to summarize logs when Khalid debugs, vs. Bedrock product descriptions in customers' languages (Stretch Goal #5). Not yet decided; see `decisions.md` §12.
+- **Pricing Calculator done (2026-12-03, `decisions.md` §26):** $79.27/month On-Demand (us-east-1); DR B $0.52, DR C $14.03; worst case $110.54.
+
+## What's left (deadline 4 Dec 2026, 11:59 PM Saudi time)
+
+1. **Quick confirms:** Budgets spending limit; max 5 servers; mark §5 final.
+2. **Design gaps** (decide which to design vs list as "next steps"): GenAI feature; §14 scaling at 10x; §9 recovery-time target; alert gaps (DB-only outage, whole-Region failure).
+3. **Slide content:** team name + tagline, persona + journey map, Vision 2030, KPIs + adoption path, next steps.
+4. **Deliverables:** architecture diagram, 10 slides, video (≤5 min); refresh the design report (§11 still says AWS bill TBD).
 - **Operations requirements:** a 5xx-error alarm and a DB-state alarm (§20), and a Lambda-error alarm for photo invalidation (§22).
 - **⚠ Revisit before slides:** §14 scaling-trigger details (bursting, thresholds, flapping).
 - **Housekeeping:** `decisions.md` has two sections numbered §10 (7 Rs and instance sizes).

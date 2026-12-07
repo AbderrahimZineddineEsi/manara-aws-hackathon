@@ -1,0 +1,51 @@
+DR B : 
+1a : 
+Tiered price for: 1 GB
+1 GB x 0.023 USD = 0.02 USD
+Total tier cost = 0.023 USD (S3 Standard storage cost)
+100 PUT requests for S3 Standard Storage x 0.000005 USD per request = 0.0005 USD (S3 Standard PUT requests cost)
+0.023 USD + 0.0005 USD = 0.02 USD (Total S3 Standard Storage, data requests, S3 select cost)
+S3 Standard cost (monthly): 0.02 USD
+
+1b :
+with 0 nodes 
+5 GB x 0.095 USD = 0.475 USD
+Additional backup storage cost (monthly): 0.47 USD
+
+1c :
+i've chosen virginai above and outbound data transfer chose data transfer to ohio 
+Intra region:
+(0 GB x 0.01 USD per GB outbound) + (0 GB x 0.01 USD per GB inbound) = 0.00 USD
+Outbound:
+US East (Ohio): Tiered pricing for 1 GB:
+1 GB x 0.01 USD per GB = 0.01 USD
+1 GB x 0.015 USD per GB = 0.02 USD
+Data Transfer cost (monthly): 0.03 USD
+
+
+
+Groupd DR C : 
+2a :
+1 instance(s) x 0.016 USD hourly x (100 / 100 Utilized/Month) x 730 hours in a month = 11.6800 USD
+RDS MySQL cost (monthly): 11.68 USD
+
+RDS MySQL cost (Monthly): 11.68
+Storage pricing (Monthly): 2.30 
+
+1 year saving no upfront : 
+1 instance(s) x 0.0116 USD hourly x 730 hours in a month = 8.4680 USD
+RDS MySQL cost (monthly): 8.47 USD
+
+Storage pricing (Monthly): 2.30
+RDS MySQL cost (Monthly): 8.47 
+
+
+Group 3 worst case : 
+3a : 
+Amazon EC2 On-Demand instances cost (Monthly): 18.40
+Amazon Elastic Block Store (EBS) total cost (Monthly): 1.92 
+
+3b : 
+3 in-use public IPv4 address x 730 hours in a month x 0.005 USD = 10.95 USD (Total In-use public IPv4 address charge)
+Total public IPv4 address charge (monthly): 10.95 USD
+

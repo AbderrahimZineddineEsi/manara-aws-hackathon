@@ -1,0 +1,76 @@
+EC2 : 
+Amazon Elastic Block Store (EBS) total cost (Monthly): 1.55
+Amazon EC2 On-Demand instances cost (Monthly): 14.89  
+
+1 year: 
+Amazon Elastic Block Store (EBS) total cost (Monthly): 1.55
+Amazon EC2 Compute Savings Plans (Monthly): 12.26 
+
+1 year instance saving :
+Amazon EC2 Instance Savings Plans (Monthly): 9.34
+
+3 year : 
+Amazon EC2 Instance Savings Plans (Monthly): 6.42 
+
+
+t4g.nano : 
+2 instances x 0.0051 USD On Demand hourly cost x 730 hours in a month = 7.446000 USD
+On-Demand instances (monthly): 7.446000 USD
+
+saved as on demand t4g.micro 
+
+RDS : 
+on demand : 
+1 instance(s) x 0.038 USD hourly x (100 / 100 Utilized/Month) x 730 hours in a month = 27.7400 USD
+RDS MySQL cost (monthly): 27.74 USD
+
+1 year no upfront : 
+1 instance(s) x 0.0274 USD hourly x 730 hours in a month = 20.0020 USD
+RDS MySQL cost (monthly): 20.00 USD
+
+1 year all upfront : 
+1 instance(s) x 226 USD = 226.0000 USD
+RDS MySQL cost (upfront): 226.00 USD
+
+3 year all upfront : 
+1 instance(s) x 479 USD = 479.0000 USD
+RDS MySQL cost (upfront): 479.00 USD
+
+saved as on demand 
+
+
+worst case: 
+3 instances x 0.0102 USD On Demand hourly cost x 730 hours in a month = 22.338000 USD
+On-Demand instances (monthly): 22.338000 USD
+
+VPC : 
+3 in-use public IPv4 address x 730 hours in a month x 0.005 USD = 10.95 USD (Total In-use public IPv4 address charge)
+Total public IPv4 address charge (monthly): 10.95 USD
+
+DR C : 
+frankfurt ;
+RDS MySQL cost (Monthly): 13.87
+Storage pricing (Monthly): 2.74 
+
+1 year no upfront : 
+1 instance(s) x 0.0126 USD hourly x 730 hours in a month = 9.1980 USD
+RDS MySQL cost (monthly): 9.20 USD
+
+
+1 year all upfront :
+1 instance(s) x 104 USD = 104.0000 USD
+RDS MySQL cost (upfront): 104.00 USD
+
+DR B : 
+frankfurt
+s3 : 0.03 USD
+
+rds : frankfurt
+
+5 GB x 0.103 USD = 0.515 USD
+Additional backup storage cost (monthly): 0.52 USD
+
+
+data transfer : 
+outbound showing only in the attached screenshot ( write them here later )
+
