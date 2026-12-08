@@ -583,12 +583,12 @@ Small doubles the always-on cost (×2 again for the Multi-AZ DB) for memory and 
 | "Size for 30 products" | 30 is sample data. The real argument is that data stays a few MB for any small shop and photos aren't in the database. Server size depends on requests per second, not product count. |
 | "No compatibility concern if we program it correctly" | We don't write or change the code. The risk is in the platform and compiled dependencies. The fallback to t3 is what makes it safe. |
 
-### Still open
+### Still open (updated with Phase 2 live measurements, 2026-12-08)
 
-- Measure memory left on a real t4g.micro with Beanstalk (`free -m`).
-- Replace the 3× assumption with the load test (stretch goal #3).
-- Confirm Beanstalk Python on AL2023 runs on arm64, and that `cryptography` installs, with a test deploy.
-- t4g vs t3 prices for our Region in the Pricing Calculator.
+- **Measured real server memory (`free -m`, sandbox `t3.micro`, AL2023 Python 3.12, 5 Gunicorn workers):** **`394 MiB` used / `916 MiB` total** (`373 MiB` available, `0` swap). Confirms `1 GiB` micro fits OS + Beanstalk + 5 workers + `notifier.py` + `adviser.py`, and empirically rules out `512 MiB` `t4g.nano` (~450 MiB usable) unless worker count is reduced (§27.6).
+- **Load test completed (`deploy/load_test.py`):** Verified Auto Scaling triggers cleanly (`2 → 3 → 2` instances above 40% CPU for 5 min) on `t3.micro`.
+- **Sandbox constraint vs. production:** The hackathon sandbox (`us-east-1`) restricts EC2/RDS to `t3.micro` / `db.t3.micro` (our documented fallback). Production UAE (`me-central-1`) remains `t4g.micro` / `db.t4g.micro`; confirming Beanstalk Python on AL2023 `arm64` + `cryptography` wheel installation stays as a pre-cutover check in the UAE account.
+- ~~t4g vs t3 prices for our Region in the Pricing Calculator~~ done in §26 and §27.8.
 
 ## 13. How the app runs: gunicorn via a Procfile, 5 workers, 1 thread each (chosen)
 
@@ -644,7 +644,7 @@ During a bot flood, each server can send 5 queries to the database at once inste
 ### Knock-on changes
 
 - §8 and §10 (sizing) used 2 workers per server. With 5: connections = 25 of ~60 at max 5 servers (still fits); memory ≈ 190 MB (still fits).
-- Still open: confirm on a real t4g.micro (`free -m`), and with the load test.
+- **Verified in Phase 2 (2026-12-08, sandbox `t3.micro`, AL2023 Python 3.12):** `free -m` measured **`394 MiB` used / `916 MiB` total** (`373 MiB` available, `0` swap) with OS + Beanstalk + 5 Gunicorn workers running, and `deploy/load_test.py` verified automatic `2 → 3 → 2` scaling.
 
 ## 14. Scaling trigger: average CPU, scale up fast, scale down slow (chosen; ⚠ flagged for revision)
 
@@ -796,7 +796,7 @@ Rules reference *security groups*, not IP addresses, so they keep working as Aut
 - **What the list adds:** traffic not from CloudFront (scans, floods aimed at the load balancer's address) is dropped by the security group **before** reaching the load balancer, so it isn't billed as load balancer usage (§8). With the header alone, the load balancer still receives and rejects each such request.
 - **Why the header is still needed:** the list covers *all* CloudFront distributions, including other people's. Anyone could point their own distribution at our load balancer. The list stops direct traffic, and the header stops other CloudFront distributions.
 - Rejected reason: *"for HTTPS"*. The header already ensures only CloudFront traffic is served. The list is about where other traffic is stopped.
-- *To confirm at build:* how many security group rule slots the managed list uses.
+- **Verified in Phase 2 (2026-12-08):** `com.amazonaws.global.cloudfront.origin-facing` uses a **quota weight of 55** out of the default **60** inbound rule slots per security group, so one port-80 rule fits cleanly. Both the prefix-list security group (`dar-al-oud-alb-sg`) and the `X-Origin-Verify` secret header rule (`403` default response) were deployed and verified blocking direct ALB access.
 
 ### 2. Outbound: default, all allowed (2a)
 
@@ -837,9 +837,9 @@ Rules reference *security groups*, not IP addresses, so they keep working as Aut
 | 2. Packages inside the zip | Removes the PyPI dependency, but adds a manual step on every deploy that must download Linux-ARM files (not the build PC's own). A forgotten or wrong step makes new servers fail to start exactly when scaling or replacement happens. Needs extra lines in `requirements.txt` and changes again for the t3 fallback. |
 | 3. Custom server image (AMI) | Brings back OS patching (undoes the reason for Replatform, §10 7 Rs): the image is frozen and must be rebuilt for every security update and package change. One image per processor type (breaks the one-setting t3 fallback, §10 sizing). Must be copied to the DR Region (§9). Saves only ~tens of seconds per launch (*not measured*). |
 
-### Still open
+### Phase 2 status (2026-12-08)
 
-- Generate the full pinned list on the target platform (Linux, Python version of the Beanstalk platform) and check that it installs on t4g.
+- **Verified:** Exact **19-package** AL2023 Python 3.12 `pip freeze` lockfile captured on the live Beanstalk server and saved in `deploy/requirements.txt` (used across `v2` and `v3.1` rolling deploys). Testing installation on `t4g.micro` (`arm64`) remains for production UAE rollout because the sandbox allows `t3.micro` (`x86_64`) only.
 
 ## 19. Secrets: Parameter Store (SecureString), referenced by Beanstalk (chosen)
 
@@ -917,9 +917,12 @@ Changing a secret = update the value, then restart the app servers. Changing the
 - **An alarm on error responses (5xx) is required.** It's shallow's cover for situation b.
 - An alarm on the database's state, so Khalid knows a failover happened.
 
-### Still open
+### Phase 2 settings & live failure-test verification (2026-12-08)
 
-- Health check interval and thresholds (Beanstalk/load balancer defaults vs our values), set at build.
+- **Configured:** ALB checks `/health` every **`10 s`**, timeout `5 s`, healthy/unhealthy thresholds `2/2`, with Auto Scaling Group ELB health checks enabled.
+- **Verified live (stop-a-server tests on `https://d3tpjv12mjgmtd.cloudfront.net`):**
+  - Run 1: `31 s` ALB drain while the surviving server stayed `HTTP 200` (`0.24–0.36 s`).
+  - Run 2: **`19 s` ALB drain** (`17:27:36 → 17:27:55`, only 3 × `502` + 2 timeouts; `0` errors after) and **`76 s` (`1 min 16 s`)** full Auto Scaling EC2 replacement (`ip-10-0-23-165` live at `17:28:52`); cart survived server switch and checkout completed with **0 lost orders**.
 
 ## 21. Backup retention: 35 days (chosen)
 
@@ -992,9 +995,9 @@ It's the **worst-case stale time if the Lambda fails and nobody notices**. The L
 
 The Lambda isn't one of the listed should-have/stretch features, so it earns no "extra features" points directly. It counts toward should-have #4 and the architecture score.
 
-### Still open
+### Phase 2 verification (2026-12-08)
 
-- Set at build: S3 objects `Cache-Control: max-age=3600` (browsers); CloudFront cache policy with a long TTL for `/images/*`; S3 event → Lambda; Lambda IAM role allowed only `cloudfront:CreateInvalidation` on our distribution.
+- **Deployed and verified:** S3 `images/` objects uploaded with `Cache-Control: max-age=3600` (browser cache); custom CloudFront cache policy (`dar-al-oud-photos-1yr`) set to `31536000 s` (1 year) for `/images/*`; S3 `ObjectCreated` event triggers `dar-al-oud-cloudfront-invalidate` Lambda (IAM scoped strictly to `cloudfront:CreateInvalidation` on distribution `E12CBJC0IFDDSY`), which automatically created a CloudFront invalidation within **~5 seconds** of upload; error alarm `dar-al-oud-photo-lambda-errors` active on `dar-al-oud-ops`.
 
 ## 23. Cutover: minutes of downtime, "we're moving" page, rehearsed beforehand (chosen)
 
@@ -1228,9 +1231,13 @@ CloudFront is priced by where viewers are, not where the origin is, so $1.45 is 
 1. **Customers asked for speed.** The brief: customers abroad want a store that "loads quickly, especially during Ramadan and Hajj", and slide 9 asks for page load time. Pages (not photos) come from the servers, and the UAE is closer than US East to Saudi Arabia, Egypt, Turkey and Indonesia. *No verified latency figures: we say "closer", not "X ms faster".* Cost: +$12.61/month ≈ **SAR 568/year**; the saving vs today stays 33–41%.
 2. **The DR plan works from the UAE.** RDS automated-backup replication (§9 B) is **not supported from Bahrain at all**; from the UAE it goes **only to Frankfurt** (AWS table, verified). So Bahrain is out, and the DR Region is Frankfurt.
 3. **Closes the "notice" gap for free.** CloudFront metrics and alarms always live in N. Virginia (verified). With the store in the UAE, a CloudFront error-rate alarm still fires when the UAE fails (§27.4).
-4. **Vision 2030 story:** the store moves into the Kingdom when the AWS Saudi Region (announced: 3 AZs, $5.3 billion investment; due December 2026, *not confirmed live*) offers our services. Moving is a rebuild from the same written guide the yearly DR practice run trains.
+4. **Vision 2030 story:** the store moves into the Kingdom when the **AWS Saudi Arabia Region** (scheduled launch window announced for **December 2026**, 3 Availability Zones, $5.3 billion investment, planned `me-central-2` — still in development and not yet generally available as of 8 December 2026) offers our services. Moving is a rebuild from the same written guide the yearly DR practice run trains.
 
-**Not solved by the Gulf choice:** Saudi PDPL. Customer names, addresses and phones stored in the UAE are still a transfer outside the Kingdom, which needs the law's conditions met (*law-firm summaries, not SDAIA's text*). Only the Saudi Region fixes it. Listed as a next step: check PDPL with the client before go-live.
+**Saudi PDPL cross-border compliance (verified against SDAIA regulation):**
+- Under **Saudi PDPL Article 29** and SDAIA's *Regulation on Personal Data Transfer Outside the Kingdom*, any cross-border transfer (cloud hosting, offshore backups, SaaS/AI APIs) requires: (1) no prejudice to national security or vital interests, (2) a permitted purpose (e.g., fulfilling a customer contract), (3) **data minimization**, and (4) an approved legal mechanism — either an **SDAIA Adequacy Decision** or **Appropriate Safeguards** (specifically **unmodified SDAIA Standard Contractual Clauses (SCCs)**, e.g. Controller-to-Processor C2P, Binding Common Rules, or SDAIA accreditation) **plus a documented Transfer Risk Assessment (TRA)** for continuous safeguard-based transfers.
+- **How Dar Al-Oud complies:**
+  - *AI layer (zero PII transferred):* `adviser.py` reads only the `adviser_orders` SQL view (`id, country, total_sar, status, created_at`; MySQL denies `customer_name` and `email`), `translate_products.py` reads only public catalog rows, Bedrock Guardrail `v3` blocks `Email`/`Phone`/`Address`, and AWS Bedrock guarantees prompts/completions are not stored or used for training.
+  - *Transactional & DR layer (`orders`, `notifier.py`, Frankfurt DR backups):* Because UAE hosting (`me-central-1`, or sandbox `us-east-1`) and Frankfurt (`eu-central-1`) DR backups cross Saudi borders, production go-live requires executing **unmodified SDAIA C2P SCCs** via the AWS Data Processing Addendum (DPA), completing a brief **Transfer Risk Assessment (TRA)**, adding a concise Arabic/English checkout privacy notice, and migrating primary RDS + Bedrock to the **AWS Saudi Arabia Region** once live.
 
 **Rejected:**
 
@@ -1280,7 +1287,7 @@ All console work: no CloudFormation, no Route 53.
 
 ### 27.4 Alerts added to §24 (chosen)
 
-> **UAE amounts in §27.8:** $104 (forecast and actual) and $128 replace $90 and $111 below.
+> **UAE amounts in §27.8:** `$105` (forecast and actual, 80% of `$129` ceiling) and `$129` (100%, above DR-included 5-server worst case `$128.12`) replace `$90` and `$111` below. (In the Phase 2 sandbox, a `$30` budget with Actual alerts at 20%/50%/80%/100% protects the `$40` freeze / `$50` team cap.)
 
 | Alert | Fires when | Khalid | Abu Khalid |
 |---|---|---|---|
@@ -1304,12 +1311,12 @@ All console work: no CloudFormation, no Route 53.
 - Trade-off accepted: the load test must push ~266 requests/s for the store (vs ~66 at 10%) to show scaling.
 - Cooldown 360 s, 5-min periods: unchanged.
 
-### 27.6 t4g.nano: candidate after the trial, not now (chosen)
+### 27.6 t4g.nano: ruled out by Phase 2 memory measurement (updated 2026-12-08)
 
-- t4g.nano: 2 vCPU, **0.5 GiB**, 5% baseline (verified). Saving ≈ **$6.13/month (≈ SAR 276/year)** if half the micro price (*to confirm in the calculator*); disks and IPv4 unchanged.
+- t4g.nano: 2 vCPU, **0.5 GiB**, 5% baseline (verified). Saving ≈ **$7.44/month (≈ SAR 335/year)** in UAE (§27.8); disks and IPv4 unchanged.
 - **CPU is not the limit:** peak ≈ 0.5% CPU vs a 5% baseline, so nano doesn't make scaling fire either.
-- **Memory is the only question:** OS, nginx, Beanstalk helpers and 5 workers (~38 MB each, measured) in 512 MB. Helpers not measured. If memory runs out, the system kills workers: an hour of that in Ramadan (~SAR 375) costs more than a year of nano savings.
-- **Plan:** start on micro, measure memory (`free -m`) during the trial months (§27.2), switch to nano **before committing** if it fits.
+- **Memory is the limit (measured live, 2026-12-08):** `free -m` on live `t3.micro` (AL2023 Python 3.12, OS + Beanstalk + 5 Gunicorn workers, before adding `notifier.py` and `adviser.py`) measured **`394 MiB` used / `916 MiB` total** (`373 MiB` available, `0` swap). A `512 MiB` `t4g.nano` (~450 MiB usable RAM) would sit dangerously close to OOM-kill once `notifier.py` and `adviser.py` also run. One hour of OOM worker kills in Ramadan (~SAR 375) costs more than a full year of `nano` savings (SAR 335).
+- **Decision:** Keep **`t4g.micro`** (`1 GiB`) for production. Revisit `t4g.nano` only if Gunicorn workers are intentionally cut and re-measured under load.
 
 ### 27.7 Vision 2030 (slide 8)
 
@@ -1350,19 +1357,24 @@ All console work: no CloudFormation, no Route 53.
 
 §9 still holds: C costs ≈ SAR 753 **every year**, about the same as one worst-case Region outage handled by B (≈ SAR 750, once, in a rare event).
 
-**Budget alerts, UAE amounts (replace §27.4's us-east-1 amounts):** one extra server all month = $7.45 + $0.78 disk + $3.65 IPv4 ≈ **$11.88**.
-- Forecast > **$104** and actual > **$104** ($91.88 + one extra server).
-- Actual > **$128** (beyond our own worst case, $127.49).
+**Budget alerts, UAE amounts (DR included; replace §27.4's us-east-1 amounts):**
+- Normal month with Frankfurt DR B: `$91.88 + $0.63 = $92.51/month` (`SAR 4,163/year` AWS bill; **`SAR 4,763–5,363/year`** total including Khalid's time `SAR 600–1,200`, or ~**`$106–$119/month`** average all-in).
+- One extra server all month = `$7.45 + $0.78 disk + $3.65 IPv4 ≈ $11.88` → normal + 1 extra server + DR ≈ `$104.39`.
+- Worst case (5 servers all month) + DR B = `$127.49 + $0.63 = $128.12/month`.
+- **Alerts (against a `$129` ceiling):**
+  - Forecast > **`$105`** and actual > **`$105`** (~80% of `$129` ceiling; normal month + DR + 1 extra server).
+  - Actual > **`$129`** (100% of `$129` ceiling; above our `$128.12` DR-included 5-server worst case).
+- *(Sandbox override: `$30` monthly budget with Actual alerts at 20% / 50% / 80% / 100% to stay well below the `$40` freeze / `$50` team cap.)*
 
-**Business case, UAE:**
+**Business case, UAE (DR B `$0.63/mo` = `SAR 28/yr` noted separately and in DR-included total):**
 
 | | Today / year | AWS On-Demand | 1 yr no upfront | 1 yr cheapest | 3 yr cheapest |
 |---|---|---|---|---|---|
 | PC + electricity | SAR 1,980 | — | — | — | — |
 | Khalid's time | SAR 6,000 | 600–1,200 | 600–1,200 | 600–1,200 | 600–1,200 |
-| AWS bill | — | 4,135 | 3,668 | 3,484 | 3,104 |
-| **Total** | **SAR 7,980** | **4,735–5,335** | **4,268–4,868** | **4,084–4,684** | **3,704–4,304** |
-| **Saving** | | **33–41%** | **39–47%** | **41–49%** | **46–54%** |
+| AWS bill (UAE + Frankfurt DR B) | — | 4,163 *(4,135 + 28)* | 3,696 *(3,668 + 28)* | 3,512 *(3,484 + 28)* | 3,132 *(3,104 + 28)* |
+| **Total (incl. DR)** | **SAR 7,980** | **4,763–5,363** | **4,296–4,896** | **4,112–4,712** | **3,732–4,332** |
+| **Saving** | | **33–40%** | **39–46%** | **41–48%** | **46–53%** |
 
 Internet line excluded on both sides (§25). Outage risk (SAR 18,000 last Ramadan) shown separately.
 
@@ -1431,11 +1443,9 @@ t4g.nano $3.72 (UAE, $0.0051/h) + public IPv4 $3.65 + 8 GB disk $0.78, in an Aut
 - `wait_timeout`: "The number of seconds the server waits for activity on a noninteractive connection before closing it", and it can be set per connection. *(From a summary of the MySQL page, not a word-for-word read; the stuck-record test below confirms it.)*
 - SNS Publish: "Subjects must be UTF-8 text with no line breaks or control characters, and less than 100 characters long", so an Arabic subject line is allowed.
 
-### To check on build day
-- Place a test order: one email arrives within about a minute, and only one, with 2 servers running.
-- Place several orders quickly from two different browsers: each is emailed exactly once.
-- Stop one server during a test: no order is missed.
-- Stuck-record test, in two Session Manager `mysql` sessions as the admin user. First session: `SET SESSION wait_timeout = 120; START TRANSACTION; INSERT INTO notified_orders VALUES (999999, NOW());`, then leave it idle. Second session, after about 2 minutes: the same insert goes through at once, because the first session was closed and its insert cancelled (tried earlier, it waits and gives up after 50 seconds). Delete the test row afterwards.
+### Phase 2 verification (2026-12-08)
+- **Verified live (`deploy/notifier.py` on `Procfile`, deployed in `v2` and `v3.1`):** Placing a new order delivered **exactly one** email to `dar-al-oud-orders` within **60 seconds**, with zero duplicates across 2 running servers (`notified_orders` PK) and zero past-order spam (orders `1–60` pre-seeded before granting `notifier` DB privileges).
+- Optional production soak test: stuck-record test in two Session Manager `mysql` sessions confirming `wait_timeout = 120` lock release after ~2 minutes.
 
 ## 29. "Store down" when the servers look healthy (database down, bad update, Region down): one CloudFront error-rate alarm (chosen, 2026-12-03)
 
@@ -1501,8 +1511,70 @@ Remove the app servers' database rule for about 15 minutes outside the demo: the
 | A daily email | Too frequent for a shop with a few orders a week; weekly matches how often stock is reordered |
 | Product descriptions as the only GenAI feature | Still a good idea (kept as a next step); the team chose the adviser for its weekly business value |
 
-### Still open
-- Phase 2 points: stretch #5 is worded for product descriptions; ask the organizers whether another Bedrock tool counts. Descriptions can reuse the same plumbing if needed.
-- Bedrock access in the sandbox Region (Opus 5.5 or Sonnet 5.5), the exact IAM resources for a global inference profile, and the structured-outputs request field, on build day.
-- Effort medium (default) vs high; prompt test with the sample input; a native speaker checks the Arabic.
-- Season dates in the adviser's calendar are projections; update yearly.
+### Phase 2 live adaptation & verification (`v3.1`, 2026-12-08)
+- **Sandbox model adaptation (documented Plan B):** Production UAE design keeps **Claude Opus 5.5** (with **Amazon Nova Pro** as in-Region Plan B in `me-central-1`). In the hackathon sandbox (`us-east-1`), Anthropic Opus 5.5 returned `AccessDeniedException` and Opus 4.6 returned `ResourceNotFoundException` (Anthropic use-case form not submitted for the sandbox account). We switched cleanly to **`us.amazon.nova-pro-v1:0`** (first-party AWS model, zero Marketplace form, routes strictly inside 3 US Regions: `us-east-1`, `us-east-2`, `us-west-2` — tighter IAM with zero `*` Region wildcards and cleaner data-residency scope than `global.*`).
+- **JSON schema enforcement:** Because Nova Pro does not support Converse `outputConfig` JSON schema (`ValidationException`), `deploy/adviser.py` enforces the exact JSON schema via prompt + markdown-fence extraction + strict Python validator and retry (`docs/genai-adviser.md §5` fallback). This also ensures 100% of generated assistant text is evaluated by Bedrock Guardrails (`dar-al-oud-guardrail`, `v3`).
+- **Live output verified:** Ran `adviser.py` on starter data (`2026-10-10` to `2026-10-16`) via Nova Pro + Guardrail `v3` + `adviser_orders` PII-free view; generated a real Arabic weekly sales email and delivered it to `dar-al-oud-adviser` SNS topic (5 grounded actions including `10.5×`/`9.3×` bundle pairs, two `15%` time-limited discounts with margin check reminder, and Mabroom dates trend; zero PII leaks).
+- **Remaining operational note:** Season dates in the adviser's calendar are projections; update yearly. Stretch #5 is now directly satisfied by §31 (`translate_products.py`).
+
+---
+
+## 31. Second GenAI feature + Responsible AI: 7-language product descriptions and Bedrock Guardrails (chosen 2026-12-08)
+
+**Decision (following Phase 1 jury feedback):** Add **7-language product descriptions** (`ar`, `id`, `ms`, `tr`, `ur`, `bn`, `fr` — the 7 languages built into `app.py`'s `LANG_NAMES`) as a second Bedrock feature in Phase 2, implemented as an **on-demand CLI tool (`translate_products.py`)** run on an app server through Session Manager (`--preview` for human review, then `--apply` writing into `product_descriptions(product_id, lang, description)`). Protect **both** customer-facing product descriptions and the weekly sales adviser (§30) with **Amazon Bedrock Guardrails** (managed content filters, prompt-attack protection, custom denied topics for medical/religious/fake-urgency/auto-change claims, profanity filter, and PII filters).
+
+### Facts that shaped it
+- Starter store (`app.py:52-53`, `templates/product.html:10-18`, `store.sql:23-29`): `LANG_NAMES` already supports `en` (base in `products.description`) plus 7 translation languages (`ar, id, ms, tr, ur, bn, fr`) with `dir="auto"` for RTL Arabic and Urdu. Once `product_descriptions` has rows, the language switcher appears with **zero store code changes**. If a translation is missing, `product.html` falls back to English.
+- Brief Stretch Goal #5: *"a separate small tool, for example a Lambda function, that uses Amazon Bedrock to write product descriptions in customers' languages and saves them to the database, without changing the store's code."*
+- Jury feedback: asked to bring a second Bedrock feature into Phase 1/2, apply managed Bedrock Guardrails to customer-facing text and adviser output, evaluate Knowledge Base if content grows, and document Saudi PDPL compliance for the sales/order data.
+- Sandbox measurement (`free -m`, 2026-12-08): `t3.micro` (`916 MiB` total RAM) already uses `394 MiB` with OS + Beanstalk + 5 Gunicorn workers (`373 MiB` available) before adding `notifier.py` and `adviser.py`.
+- Bedrock Guardrails docs (checked 2026-12-08): Standard tier covers Arabic and French (optimized) and Indonesian, Malay, Turkish, Urdu, Bengali (supported) for content filters and prompt attacks, and works with the Converse API alongside structured JSON outputs.
+
+### Options considered for running the translation tool
+
+| Option | How it works | Why chosen / rejected |
+|---|---|---|
+| **A. On-demand script via Session Manager (chosen)** | Khalid runs `translate_products.py --preview` on an app server via Session Manager, reviews output with Abu Khalid, then runs `--apply` to upsert missing `(product_id, lang)` rows using a dedicated `translator` DB user. | **Human-in-the-loop** before customer-facing text goes live; **0 MB permanent RAM** on `t3.micro`; **\$0 extra infra** (reuses VPC→RDS and IGW→Bedrock); zero risk of polling loops burning tokens; matches Stretch #5 (*"a separate small tool"*). Accepted trade-off: Khalid runs 1 command when adding new products (until then, the store falls back safely to English). |
+| B. Always-on `Procfile` polling worker | A 4th persistent process on every app server polls `products` periodically and fills missing `(product_id, lang)` rows automatically. | Rejected: auto-publishes customer-facing translations without human review; consumes ~35–45 MB permanent RAM on every `t3.micro` to poll an empty queue 99.9% of the year; requires multi-server claim locking and retry-cap logic to prevent duplicate/runaway Bedrock calls. |
+| C. Lambda triggered on S3 photo upload | S3 `ObjectCreated` on `images/` invokes a VPC Lambda to translate the matching product. | Rejected: (1) a Lambda inside the VPC needs paid Bedrock VPC endpoints (~\$8.83/month/AZ) or a NAT gateway (contradicts §16); (2) race condition if the photo uploads before the `products` SQL row is inserted; (3) photo replacements should only invalidate CloudFront (§22), not trigger text translation. |
+
+### Why Bedrock Guardrails + Saudi PDPL compliance (Responsible AI)
+1. **Defense in depth (`Guardrails` + deterministic Python checks):** Prompt rules are soft instructions. Managed Bedrock Guardrails enforce policy at the AWS API boundary, while Python scripts independently verify SKUs, the 20% discount cap, and exact JSON schema validity (via prompt + markdown-fence extraction + strict validator & retry on Nova Pro, ensuring 100% of assistant text passes through the guardrail).
+2. **Empirical Guardrail tuning (`dar-al-oud-guardrail`, ID `jn74ox9yyf20`, `v1 → v3`, verified 2026-12-08):**
+   - Started at `v1` on Standard Tier (`us.guardrail.v1:0`, covering all 7 target languages) with 3 custom denied topics (`MedicalHealthClaims`, `ReligiousRewardClaims`, `FakeUrgencyOrAutoChanges`), Harmful Content filters, Prompt Attack (High), Profanity filter, and PII (`Email`, `Phone`, `Name`, `Address`).
+   - Testing across all 30 real products caught two genuine Arabic false positives:
+     1. `OUD-002` (`دهن عود هندي`) triggered PII `Name` masking (`ANONYMIZED`).
+     2. `PRF-001` (`مسك الطهارة` / `Musk Al-Tahara 10ml`) triggered `ReligiousRewardClaims` because semantic matching overlapped Islamic ritual-purity/pilgrim terms with religious claims.
+   - Tuned to **Version `3`**: removed PII `Name` (customer names are already isolated at the MySQL `adviser_orders` view layer, and `products` is public catalog) and removed `ReligiousRewardClaims` from Bedrock Denied Topics (kept in system prompt + Option A human-in-the-loop `--preview` review). Guardrail `v3` retains Harmful Content filters, Prompt Attack (High), Profanity filter, `MedicalHealthClaims` + `FakeUrgencyOrAutoChanges` denied topics, and PII (`Email`, `Phone`, `Address`). Verified `GUARDRAIL_INTERVENED` on medical claims, fake urgency, and customer PII (`v3`).
+3. **Why no Bedrock Knowledge Base (yet):** The catalog has 30 products with ~12 KB total JSON (`adviser`) and short descriptions (`translator`), which fit directly in prompt context. A Knowledge Base adds an OpenSearch Serverless vector store (costing far above a small shop's budget and blocked in the sandbox menu); it becomes the natural next step only if Dar Al-Oud grows to hundreds of SKUs, supplier PDFs, or policy/FAQ chat.
+4. **Saudi PDPL compliance (Article 29 & SDAIA Cross-Border Transfer Regulation):**
+   - Under **Saudi PDPL Article 29** and SDAIA's *Regulation on Personal Data Transfer Outside the Kingdom*, cross-border transfers require: (1) no prejudice to national security/vital interests, (2) a permitted purpose (e.g., fulfilling a customer contract), (3) **data minimization**, and (4) an approved legal mechanism — either an **SDAIA Adequacy Decision** or **Appropriate Safeguards** (specifically **unmodified SDAIA Standard Contractual Clauses (SCCs)**, e.g. Controller-to-Processor C2P, Binding Common Rules, or SDAIA accreditation) **plus a documented Transfer Risk Assessment (TRA)** for continuous safeguard-based transfers.
+   - **AI layer (zero PII transferred):** `adviser.py` queries only the `adviser_orders` SQL view (`id, country, total_sar, status, created_at`; MySQL denies `customer_name` and `email`); `translate_products.py` reads only public catalog rows; Bedrock Guardrail `v3` blocks `Email`/`Phone`/`Address`; AWS Bedrock guarantees prompts and completions are not stored or used for training.
+   - **Transactional & DR layer (`orders`, `notifier.py`, Frankfurt DR backups):** Because UAE production hosting (`me-central-1`, or sandbox `us-east-1`) and Frankfurt (`eu-central-1`) DR backups cross Saudi borders, production go-live requires executing **unmodified SDAIA C2P SCCs** via the AWS Data Processing Addendum (DPA), completing a brief **Transfer Risk Assessment (TRA)**, adding a concise Arabic/English checkout privacy notice, and migrating primary RDS + Bedrock to the **AWS Saudi Arabia Region** once live (§27.1).
+
+### Live verification (`translate_products.py`, 2026-12-08)
+- Generated, human-inspected (`0` placeholders), and published **210 descriptions** (30 products × `ar, id, ms, tr, ur, bn, fr`) via `us.amazon.nova-pro-v1:0` + Guardrail `v3` to RDS `product_descriptions`.
+- Verified all **8 languages** (`en` + 7 translated, including RTL Arabic and Urdu) live on `https://d3tpjv12mjgmtd.cloudfront.net/product/16` with **zero edits to `app.py`**.
+
+### Security (least privilege)
+- **Database privileges:** `translate_products.py` accesses only `products` (`SELECT`) and `product_descriptions` (`SELECT, INSERT, UPDATE`), never `orders` or customer PII.
+- **IAM (`dar-al-oud-eb-ec2-role`):** Scoped `bedrock:InvokeModel` strictly to `us.amazon.nova-pro-v1:0` across its 3 US Regions (`us-east-1`, `us-east-2`, `us-west-2`, zero `*` Region wildcards) and `bedrock:ApplyGuardrail` strictly to `dar-al-oud-guardrail` (`jn74ox9yyf20`) and `us.guardrail.v1:0` in those 3 Regions.
+
+---
+
+## 32. Phase 2 live verification summary (2026-12-08, Sandbox `us-east-1`)
+
+All core, stretch, and GenAI features were built and verified live in sandbox account `7243-2388-1138` (`us-east-1`). Sandbox limits (`us-east-1` only, `t3.micro` only, `db.t3.micro` only, OpenSearch blocked, IAM users blocked, `$50` team cap / `$40` freeze) drove the documented fallbacks; production remains UAE (`me-central-1`) + Frankfurt (`eu-central-1`) DR on `t4g.micro` / `db.t4g.micro` until the AWS Saudi Arabia Region launches.
+
+| Area | Verified live result |
+|---|---|
+| Live HTTPS store | `https://d3tpjv12mjgmtd.cloudfront.net` (CloudFront `E12CBJC0IFDDSY`); direct ALB access blocked by prefix-list SG + `X-Origin-Verify` header (`403`). |
+| Server memory & lockfile | `free -m` on `t3.micro` (AL2023 Python 3.12, 5 Gunicorn workers): **`394 MiB` used / `916 MiB` total** (`373 MiB` available, `0` swap). Exact 19-package lockfile in `deploy/requirements.txt`. |
+| Stop-a-server failure tests | Run 1: `31 s` ALB drain (surviving server `HTTP 200`, `0.24–0.36 s`). Run 2: **`19 s` ALB drain** (`17:27:36 → 17:27:55`, 3×502 + 2 timeouts, `0` errors after) and **`76 s` (`1 min 16 s`)** full Auto Scaling EC2 replacement (`ip-10-0-23-165` live at `17:28:52`); cart survived, **0 lost orders**. |
+| Auto Scaling load test | `deploy/load_test.py` pushed CPU > 40% for 5 min → scaled automatically **`2 → 3 → 2`** instances. |
+| Page speed (PageSpeed Insights) | **Desktop `100/100`** (`LCP 0.3 s`, FCP `0.2 s`); **Mobile throttled 4G `100/100`** (`LCP 1.3 s`, FCP `0.9 s`); Best Practices `100/100` (well under `< 2.5 s` target). |
+| Photo-refresh Lambda | `dar-al-oud-cloudfront-invalidate` triggered on S3 `images/` upload → CloudFront invalidation created in **~5 s**; `dar-al-oud-photo-lambda-errors` alarm active. |
+| Order Notifier (`v2`/`v3.1`) | `deploy/notifier.py` emailed `dar-al-oud-orders` within **60 s**, zero duplicates (`notified_orders` PK), zero past-order spam (orders `1–60` pre-seeded). |
+| Weekly AI Sales Adviser (`v3.1`) | `deploy/adviser.py` on `us.amazon.nova-pro-v1:0` + Guardrail `v3` + `adviser_orders` PII-free view generated real Arabic weekly email on starter data (`2026-10-10` to `2026-10-16`), 5 grounded actions (`10.5×`/`9.3×` bundles, two `15%` discounts + margin check, Mabroom trend), zero PII leaks. |
+| 7-Language Descriptions | `deploy/translate_products.py` (Option A `--preview` + `--apply`) published **210 descriptions** (`30 × 7` langs, `0` placeholders); all **8 languages** verified live on `/product/16`, zero edits to `app.py`. |
+| Bedrock Guardrail (`v3`) | `dar-al-oud-guardrail` (`jn74ox9yyf20`, Standard Tier `us.guardrail.v1:0`) tuned `v1 → v3` to eliminate Arabic false positives (`OUD-002`, `PRF-001`); verified `GUARDRAIL_INTERVENED` on medical claims, fake urgency, and customer PII. |

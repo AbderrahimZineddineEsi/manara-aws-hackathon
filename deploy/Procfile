@@ -1,0 +1,3 @@
+web: gunicorn --bind :8000 --workers 5 app:app
+notifier: python notifier.py
+adviser: python adviser.py
