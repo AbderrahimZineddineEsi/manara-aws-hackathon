@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dar Al-Oud — Bilingual Jury Q&amp;A Catalog (Team SAM)</title>
+  <style>
+    :root {
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --navy-dark: #0F243E;
+      --navy: #1B365D;
+      --gold: #C9972C;
+      --gold-soft: #FDF8EC;
+      --gold-border: #F2D694;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --teal-border: #A7F3D0;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --purple: #6D28D9;
+      --purple-soft: #F5F3FF;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --slate: #334155;
+      --muted: #64748B;
+      --border: #DCE4EE;
+      --radius: 11px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans", "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="rtl"] body {
+      font-family: "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    /* Sticky Top Chrome (Header + Tabs in one wrapper so they never overlap) */
+    .sticky-shell {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(15, 36, 62, 0.14);
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--gold);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #E5C16C;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 310px;
+      max-width: 72vw;
+      padding: 8px 34px 8px 13px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(229, 193, 108, 0.45);
+      background: rgba(255, 255, 255, 0.11);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    html[dir="rtl"] .search-input {
+      padding: 8px 13px 8px 34px;
+    }
+    .search-input::placeholder { color: #CBD5E1; }
+    .search-input:focus {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #FDE68A;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      color: #CBD5E1;
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+      padding: 2px 5px;
+    }
+    html[dir="rtl"] .search-clear { right: auto; left: 8px; }
+    .search-clear.show { display: block; }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(229, 193, 108, 0.55);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #E2E8F0;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    /* Category Tabs Bar */
+    .tabs-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy-dark);
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #EEF2F7; }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+    .tab-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 36, 62, 0.1);
+      color: var(--navy);
+    }
+    .tab-btn.active .tab-count {
+      background: rgba(253, 230, 138, 0.25);
+      color: #FDE68A;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    /* 10-Number Quick Cheat Strip */
+    .cheat-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 36, 62, 0.04);
+    }
+    .cheat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cheat-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+    .cheat-toggle {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      border-radius: 6px;
+      padding: 3px 9px;
+    }
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cheat-grid.collapsed { display: none; }
+    .cheat-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .cheat-item .k {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .cheat-item .v {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .cheat-item .s {
+      font-size: 10.8px;
+      color: var(--slate);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* Section Header */
+    .sec-block {
+      margin-bottom: 24px;
+    }
+    .sec-block.hidden { display: none; }
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2.5px solid var(--gold);
+    }
+    .sec-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sec-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .sec-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+    .sec-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Who Receives What Matrix (Special Visual Card inside Alerts section) */
+    .matrix-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 36, 62, 0.04);
+      overflow-x: auto;
+    }
+    html[dir="rtl"] .matrix-card {
+      border-left: 1px solid var(--border);
+      border-right: 4px solid var(--amber);
+    }
+    .matrix-card h3 {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+    table.m-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+    }
+    table.m-table th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+    html[dir="rtl"] table.m-table th,
+    html[dir="rtl"] table.m-table td { text-align: right; }
+    table.m-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.m-table tr:nth-child(even) { background: #F8FAFC; }
+    .who-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.2px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .who-owner { background: var(--gold-soft); color: #8A5A0A; border: 1px solid var(--gold-border); }
+    .who-khalid { background: var(--blue-soft); color: var(--blue); border: 1px solid #BFDBFE; }
+    .who-both { background: var(--red-soft); color: var(--red); border: 1px solid #FECACA; }
+    .who-both-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+
+    /* Q&A Cards Grid */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 2px 8px rgba(15, 36, 62, 0.035);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .qa-card:hover {
+      box-shadow: 0 6px 18px rgba(15, 36, 62, 0.08);
+    }
+    .qa-card.hidden { display: none; }
+    .qa-card[data-cat="arch"] { border-top-color: var(--navy); }
+    .qa-card[data-cat="ai"] { border-top-color: var(--purple); }
+    .qa-card[data-cat="security"] { border-top-color: var(--red); }
+    .qa-card[data-cat="cost"] { border-top-color: var(--gold); }
+    .qa-card[data-cat="alerts"] { border-top-color: var(--amber); }
+    .qa-card[data-cat="failover"] { border-top-color: var(--teal); }
+
+    .qa-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .qa-q {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      line-height: 1.35;
+    }
+    .q-badge {
+      flex-shrink: 0;
+      font-size: 10.8px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #EEF2F7;
+      color: var(--navy);
+      direction: ltr;
+    }
+
+    .say-box {
+      background: var(--teal-soft);
+      border-left: 3.5px solid var(--teal);
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 13.4px;
+      font-weight: 600;
+      color: #0F2E2B;
+      line-height: 1.48;
+    }
+    html[dir="rtl"] .say-box {
+      border-left: none;
+      border-right: 3.5px solid var(--teal);
+    }
+    .say-label {
+      display: inline-block;
+      font-size: 10.2px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 3px;
+    }
+    .push-box {
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 12.6px;
+      color: var(--slate);
+      line-height: 1.46;
+    }
+    .push-label {
+      font-weight: 800;
+      color: var(--navy);
+      margin-right: 4px;
+    }
+    html[dir="rtl"] .push-label { margin-right: 0; margin-left: 4px; }
+
+    code {
+      font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+      font-size: 0.88em;
+      background: #E8EEF6;
+      color: var(--navy-dark);
+      padding: 1px 4.5px;
+      border-radius: 4px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    /* Why Not X Table */
+    .wnx-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .wnx-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--red);
+      border-radius: 9px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    html[dir="rtl"] .wnx-card {
+      border-left: 1px solid var(--border);
+      border-right: 3.5px solid var(--red);
+    }
+    .wnx-card.hidden { display: none; }
+    .wnx-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--red);
+    }
+    .wnx-reason {
+      font-size: 12.8px;
+      color: var(--slate);
+      line-height: 1.42;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .empty-state.show { display: block; }
+
+    @media (max-width: 980px) {
+      .cheat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .qa-grid, .wnx-grid { grid-template-columns: 1fr; }
+      .sticky-shell { position: static; }
+    }
+    @media print {
+      .sticky-shell { position: static; box-shadow: none; }
+      .controls { display: none; }
+      .qa-card, .wnx-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sticky-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-eyebrow" id="uiEyebrow">Team SAM · Live Stage Quick-Lookup Catalog</span>
+          <h1 id="uiTitle">Dar Al-Oud, Always Open — Jury Q&amp;A Catalog</h1>
+        </div>
+        <div class="controls">
+          <div class="search-wrap">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search any topic (nano, NAT, PDPL, SNS, 99.9)...">
+            <button id="searchClear" class="search-clear" title="Clear">×</button>
+          </div>
+          <div class="lang-switch" role="group" aria-label="Language Switcher">
+            <button class="lang-btn active" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="ar">العربية</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <div class="tabs-inner" id="tabsBar"></div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div id="sectionsRoot"></div>
+    <div id="emptyState" class="empty-state"></div>
+  </main>
+
+<script>
+const UI = {
+  en: {
+    eyebrow: "Team SAM · Live Stage Quick-Lookup Catalog (EN / AR)",
+    title: "Dar Al-Oud, Always Open — Jury Q&A Catalog",
+    searchPlaceholder: "Search any topic (nano, NAT, PDPL, SNS, Guardrail, 99.9)...",
+    cheatTitle: "10 Must-Know Verified Numbers (Instant Stage Cheat Strip)",
+    hide: "Hide",
+    show: "Show",
+    sayLabel: "SAY IN 15 SEC",
+    pushLabel: "If they push:",
+    matrixTitle: "Who Receives What? — Complete Email, Notification & Alert Routing Matrix",
+    matrixCols: ["Channel / Alert", "Who Receives It", "Trigger & Cadence", "Why Separated"],
+    empty: "No matching Q&A found. Clear the search box or switch to 'All'.",
+    allTab: "All Topics"
+  },
+  ar: {
+    eyebrow: "Team SAM · كتالوج البحث السريع لأسئلة لجنة التحكيم (عربي / EN)",
+    title: "دار العود، مفتوح دائماً — كتالوج أسئلة وأجوبة اللجنة",
+    searchPlaceholder: "ابحث بأي كلمة (nano, NAT, PDPL, SNS, Guardrail, تكلفة)...",
+    cheatTitle: "أهم 10 أرقام موثّقة حياً (شريط التذكير السريع على المسرح)",
+    hide: "إخفاء",
+    show: "إظهار",
+    sayLabel: "قل خلال 15 ثانية",
+    pushLabel: "إذا تعمّقوا:",
+    matrixTitle: "من يستلم ماذا؟ — خريطة الإيميلات والتنبيهات والإنذارات الكاملة",
+    matrixCols: ["القناة / التنبيه", "المستلم", "سبب الإرسال والتوقيت", "لماذا مفصولة؟"],
+    empty: "لا توجد أسئلة مطابقة للبحث. امسح البحث أو اختر تبويب 'الكل'.",
+    allTab: "الكل"
+  }
+};
+
+const CHEAT_NUMBERS = [
+  {
+    en: { k: "Yearly Cost", v: "4,763–5,363 SAR/yr", s: "33–40% less On-Demand · 4,296–4,896 on 1-yr plan (vs 7,980 today)" },
+    ar: { k: "التكلفة السنوية", v: "4,763–5,363 SAR/yr", s: "توفير 33–40% بنظام On-Demand و 39–46% بخطة سنة (مقابل 7,980)" }
+  },
+  {
+    en: { k: "AWS Bill & Cap", v: "$92.51/mo · Max $128.12", s: "UAE + $0.63 Frankfurt DR · Budgets $105/$129 ($30 live sandbox)" },
+    ar: { k: "فاتورة AWS والسقف", v: "$92.51/mo · أقصى $128.12", s: "الإمارات + $0.63 DR · تنبيهات Budgets عند $105/$129 (الـ Sandbox $30)" }
+  },
+  {
+    en: { k: "Live Server RAM", v: "465 / 916 MiB", s: "All 3 Procfile processes (303 free, 0 swap) → rules out t4g.nano" },
+    ar: { k: "الرام المقاسة حياً", v: "465 / 916 MiB", s: "العمليات الـ 3 في Procfile (303 متاح) → يستبعد t4g.nano (512 MiB)" }
+  },
+  {
+    en: { k: "Stop-a-Server", v: "0 Lost Orders · 2m 27s", s: "19–22 s ALB drain · 83/83 HTTP 200 · Order #69 mid-outage" },
+    ar: { k: "إيقاف سيرفر حي", v: "0 طلبات ضائعة · 2m 27s", s: "تصريف ALB خلال 19–22 s · 83/83 HTTP 200 · الطلب #69 أثناء العطل" }
+  },
+  {
+    en: { k: "Ramadan Load Test", v: "53,137 req · 0 Errors", s: "186.1 req/s · CPU 93.41% → 0.81% · scaled 2 → 3 → 2 in 7m 33s" },
+    ar: { k: "اختبار ضغط رمضان", v: "53,137 طلب · 0 أخطاء", s: "186.1 req/s · توسع تلقائي 2 → 3 → 2 عبر 3 AZs خلال 7m 33s" }
+  },
+  {
+    en: { k: "Global Speed", v: "100/100 · 1.0 s 4G LCP", s: "0.3 s Desktop · 0 ms TBT · 0 CLS (beats <2.5 s target)" },
+    ar: { k: "السرعة العالمية", v: "100/100 · 1.0 s 4G LCP", s: "0.3 s ديسكتوب · 0 ms TBT · 0 CLS (أسرع بكثير من هدف 2.5 s)" }
+  },
+  {
+    en: { k: "99.9% Uptime", v: "Architecture Target", s: "Honest framing: backed by Multi-AZ, 3-AZ ASG & CloudFront alarm" },
+    ar: { k: "توافر 99.9%", v: "Architecture Target", s: "تأطير صادق: هدف مدعوم حياً بـ Multi-AZ و 3-AZ ASG وإنذار CloudFront" }
+  },
+  {
+    en: { k: "DB, Cutover & DR", v: "MySQL 8.4 · 35d · 4h DR", s: "Multi-AZ private RDS · 15-min cutover (16 KB) · $0.63/mo Frankfurt" },
+    ar: { k: "القاعدة والنقل والـ DR", v: "MySQL 8.4 · 35d · 4h DR", s: "Multi-AZ خاص · نقل 15 دقيقة (16 KB) · Frankfurt DR بـ $0.63/mo" }
+  },
+  {
+    en: { k: "GenAI & Guardrail", v: "210 Langs · 3/3 Blocked", s: "Nova Pro (Plan B) + Guardrail v3 · 5-action Arabic email (~25 SAR/yr)" },
+    ar: { k: "الذكاء والحواجز", v: "210 ترجمة · 3/3 محظور", s: "Nova Pro + Guardrail v3 · إيميل عربي أسبوعي (~25 SAR/yr)" }
+  },
+  {
+    en: { k: "Saudi PDPL", v: "MySQL Error 1142", s: "0 PII to Bedrock · SDAIA SCCs + TRA today → AWS Saudi Region next" },
+    ar: { k: "نظام PDPL السعودي", v: "MySQL Error 1142", s: "صفر PII لـ Bedrock · SDAIA SCCs + TRA اليوم ← AWS Saudi Region" }
+  }
+];
+
+const CATEGORIES = [
+  { id: "arch", color: "#1B365D", en: "Architecture", ar: "المعمارية", subEn: "7 Rs, Beanstalk, S3, CloudFront, Workers & Uptime", subAr: "7 Rs، Beanstalk، S3، CloudFront، وهدف التوافر" },
+  { id: "ai", color: "#6D28D9", en: "GenAI & Guardrails", ar: "الذكاء الاصطناعي و Guardrails", subEn: "Bedrock Nova Pro vs Opus 5.5, Guardrail v1→v3, RAG & CLI", subAr: "Nova Pro مقابل Opus 5.5، ضبط Guardrail v3، والـ CLI" },
+  { id: "security", color: "#B91C1C", en: "Security & PDPL", ar: "الأمان ونظام PDPL", subEn: "Zero SSH, 0-NAT VPC, Origin Lock, SSM, IAM & Saudi PDPL", subAr: "صفر SSH، عزل RDS، قفل ALB، SSM، IAM، و PDPL" },
+  { id: "cost", color: "#C9972C", en: "Cost & Business Case", ar: "التكلفة والجدوى المالية", subEn: "Savings, Cash Check, Start-Then-Commit, 4 Regions & Sizing", subAr: "التوفير، الكاش الفعلي، Start-Then-Commit، الـ 4 مناطق، و t4g.nano" },
+  { id: "alerts", color: "#B45309", en: "Emails, Alerts & Monitoring", ar: "الإيميلات والتنبيهات والمراقبة", subEn: "Who receives what: 4 SNS topics, 5 CW alarms, Budgets & Photo Lambda", subAr: "من يستلم ماذا: 4 مواضيع SNS، 5 إنذارات CloudWatch، و Budgets" },
+  { id: "failover", color: "#0F766E", en: "Failover, Scaling & DR", ar: "التعافي والتوسع و DR", subEn: "Stop-a-Server, 53k Load Test, Multi-AZ, 15-min Cutover & Frankfurt DR", subAr: "إيقاف السيرفر، اختبار الـ 53 ألف طلب، Multi-AZ، و Frankfurt DR" },
+  { id: "whynot", color: "#991B1B", en: "Rapid-Fire: Why Not X?", ar: "سريع: لماذا ليس X؟", subEn: "1-line rejections for every alternative judges ask about", subAr: "إجابات سريعة في سطر واحد لكل بديل تسأل عنه اللجنة" },
+  { id: "numbers", color: "#C9972C", en: "10 Key Numbers", ar: "أهم 10 أرقام", subEn: "Verified live numbers & limits for instant recall (unpinned)", subAr: "أهم 10 أرقام موثّقة حياً للرجوع السريع" }
+];
+
+const WHO_MATRIX = [
+  {
+    en: { ch: "<code>dar-al-oud-orders</code> (SNS) via <code>notifier.py</code>", who: "Abu Khalid Only", whoCls: "who-owner", trig: "Every new confirmed order (polls every 60 s; zero duplicates via PK lock)", why: "Owner gets instant sales visibility without touching AWS console." },
+    ar: { ch: "<code>dar-al-oud-orders</code> (SNS) عبر <code>notifier.py</code>", who: "أبو خالد فقط", whoCls: "who-owner", trig: "كل طلب جديد مؤكد (يفحص كل 60 ثانية، بلا تكرار عبر قفل PK)", why: "رؤية فورية للمبيعات لأبو خالد بدون الدخول للوحة AWS." }
+  },
+  {
+    en: { ch: "<code>dar-al-oud-adviser</code> (SNS) via <code>adviser.py</code>", who: "Abu Khalid + Khalid", whoCls: "who-both-teal", trig: "Weekly Saturday Arabic sales brief (5 grounded actions, 15% cap, ~25 SAR/yr)", why: "Abu Khalid approves commercial moves; Khalid executes approved price/bundle changes." },
+    ar: { ch: "<code>dar-al-oud-adviser</code> (SNS) عبر <code>adviser.py</code>", who: "أبو خالد + خالد", whoCls: "who-both-teal", trig: "تقرير عربي أسبوعي كل سبت (5 توصيات، حد خصم 15%، ~25 SAR/yr)", why: "أبو خالد يوافق على العروض، وخالد ينفّذ التغييرات المعتمدة." }
+  },
+  {
+    en: { ch: "<code>dar-al-oud-ops</code> (SNS) + 3 CloudWatch Alarms + RDS Events", who: "Khalid Only", whoCls: "who-khalid", trig: "<code>alb-5xx-errors</code> (5m), <code>scaling-above-2</code> (15m), <code>photo-lambda-errors</code> (5m), RDS failover/availability events", why: "Prevents alert fatigue — Abu Khalid is never woken up for routine deploys or minor technical notices." },
+    ar: { ch: "<code>dar-al-oud-ops</code> (SNS) + 3 إنذارات CW + أحداث RDS", who: "خالد فقط", whoCls: "who-khalid", trig: "<code>alb-5xx-errors</code> (5m)، <code>scaling-above-2</code> (15m)، <code>photo-lambda-errors</code> (5m)، وأحداث RDS", why: "منع إزعاج أبو خالد بالتنبيهات التقنية الروتينية أو لحظات التحديث." }
+  },
+  {
+    en: { ch: "<code>dar-al-oud-critical</code> (SNS) + 2 Outage Alarms + AWS Budgets", who: "Abu Khalid + Khalid", whoCls: "who-both", trig: "<code>healthy-hosts-zero</code> (2m), global <code>cloudfront-5xx-store-down</code> (≥75% for 10m in us-east-1), Budgets <code>$105</code> / <code>$129</code> (sandbox <code>$30</code>)", why: "Business-critical outages & spend limits reach both immediately so nothing depends on Khalid alone." },
+    ar: { ch: "<code>dar-al-oud-critical</code> (SNS) + إنذارا التوقف + AWS Budgets", who: "أبو خالد + خالد", whoCls: "who-both", trig: "<code>healthy-hosts-zero</code> (2m)، إنذار <code>cloudfront-5xx-store-down</code> (≥75% لـ 10m)، وميزانية <code>$105/$129</code> (Sandbox <code>$30</code>)", why: "الأعطال الحرجة وسقف الإنفاق تصل للاثنين معاً فلا يتوقف الأمر على خالد وحده." }
+  }
+];
+
+const QA_ITEMS = [
+  // ================= ARCHITECTURE =================
+  {
+    id: "Q1", cat: "arch", ref: "§10",
+    en: {
+      q: "Which of the 7 Rs migration strategies did you follow — why not Rehost or Refactor?",
+      say: "We followed Replatform. Refactor is ruled out because we changed <code>0</code> lines of <code>app.py</code>, and Rehost on raw EC2 leaves OS patching, MySQL backups, and failover scripting on Khalid.",
+      push: "Replatform swaps the surrounding infrastructure for Elastic Beanstalk, Multi-AZ RDS, S3, and CloudFront purely through existing environment variables (<code>DB_HOST</code>, <code>IMAGE_BASE_URL</code>, <code>SECRET_KEY</code>)."
+    },
+    ar: {
+      q: "أي استراتيجية من <code>7 Rs</code> اعتمدتم — ولماذا لم تختاروا <code>Rehost</code> أو <code>Refactor</code>؟",
+      say: "اعتمدنا <code>Replatform</code>. استبعدنا <code>Refactor</code> لأننا لم نعدّل سطراً واحداً في <code>app.py</code>، واستبعدنا <code>Rehost</code> على <code>EC2</code> خام لأنه يترك تحديث النظام ونسخ <code>MySQL</code> وسكربتات التعافي عبئاً على خالد.",
+      push: "استبدلنا البنية المحيطة بـ <code>Elastic Beanstalk</code> و <code>Multi-AZ RDS</code> و <code>S3</code> و <code>CloudFront</code> عبر متغيرات البيئة فقط (<code>DB_HOST</code>, <code>IMAGE_BASE_URL</code>, <code>SECRET_KEY</code>)."
+    }
+  },
+  {
+    id: "Q2", cat: "arch", ref: "§1, §18",
+    en: {
+      q: "Why Elastic Beanstalk instead of building EC2 + Auto Scaling by hand?",
+      say: "Beanstalk provisions the exact same EC2, Auto Scaling Group, Launch Template, and ALB at the same price, while giving Khalid rolling deploys, one-click rollback, and one health console.",
+      push: "We overrode Beanstalk's risky defaults (separate RDS, <code>/health</code> ELB checks, Parameter Store secrets) and pinned all 19 live <code>pip freeze</code> packages in <code>deploy/requirements.txt</code> so every new server boots identically."
+    },
+    ar: {
+      q: "لماذا <code>Elastic Beanstalk</code> بدلاً من بناء <code>EC2</code> + <code>Auto Scaling</code> يدوياً؟",
+      say: "<code>Elastic Beanstalk</code> ينشئ نفس <code>EC2</code> و <code>Auto Scaling Group</code> و <code>ALB</code> بنفس السعر تماماً، لكنه يمنح خالد نشراً تدريجياً (<code>rolling deploys</code>) وتراجعاً بضغطة زر ولوحة صحة موحدة.",
+      push: "تجاوزنا إعداداته الافتراضية الخطرة (فصل <code>RDS</code>، فحص <code>/health</code>، أسرار <code>Parameter Store</code>) وثبّتنا الـ 19 حزمة في <code>deploy/requirements.txt</code> لضمان إقلاع متطابق لكل خادم."
+    }
+  },
+  {
+    id: "Q3", cat: "arch", ref: "§2",
+    en: {
+      q: "Why store product photos in S3 + CloudFront instead of EFS or EBS?",
+      say: "EBS is locked to one server in one AZ, and EFS risks failed NFS mounts during Ramadan scale-ups with no simple upload UI for Khalid. S3 + CloudFront decouples photos via <code>IMAGE_BASE_URL=/images</code>.",
+      push: "International pilgrims load photos from global edge caches, achieving Desktop <code>LCP 0.3 s</code> and Mobile Slow 4G <code>LCP 1.0 s</code> (<code>100/100</code> on PageSpeed Insights)."
+    },
+    ar: {
+      q: "لماذا تخزين صور المنتجات في <code>S3</code> + <code>CloudFront</code> بدلاً من <code>EFS</code> أو <code>EBS</code>؟",
+      say: "<code>EBS</code> محصور بخادم واحد في <code>AZ</code> واحدة، و <code>EFS</code> يعرّض التوسع في رمضان لفشل ربط <code>NFS</code> ولا يوفر واجهة رفع سهلة لخالد. بينما <code>S3 + CloudFront</code> يفصل الصور عبر <code>IMAGE_BASE_URL=/images</code>.",
+      push: "تحميل الصور من أطراف الشبكة حقّق <code>LCP 0.3 s</code> على سطح المكتب و <code>LCP 1.0 s</code> على الجوال <code>Slow 4G</code> (<code>100/100</code> في <code>PageSpeed</code>)."
+    }
+  },
+  {
+    id: "Q4", cat: "arch", ref: "§28, §31",
+    en: {
+      q: "How did you add 8 languages, order emails, and an AI adviser without touching app.py?",
+      say: "<code>app.py</code> already reads <code>product_descriptions</code> and <code>/lang/{lang}</code>, so <code>translate_products.py</code> activates all 8 languages externally, while <code>notifier.py</code> and <code>adviser.py</code> run as <code>Procfile</code> sidecars alongside <code>web</code>.",
+      push: "CloudFront routes <code>/images/*</code> directly to S3 with <code>IMAGE_BASE_URL=/images</code>, keeping <code>dar-al-oud-store/app.py</code> at <code>0</code> modified lines."
+    },
+    ar: {
+      q: "كيف أضفتم 8 لغات وإيميلات الطلبات والمستشار الذكي دون لمس <code>app.py</code>؟",
+      say: "تطبيق <code>app.py</code> يقرأ أصلاً جدول <code>product_descriptions</code> ومسار <code>/lang/{lang}</code>، فملأناها عبر <code>translate_products.py</code>، بينما يعمل <code>notifier.py</code> و <code>adviser.py</code> كعمليات جانبية في <code>Procfile</code> بجانب <code>web</code>.",
+      push: "ويوجّه <code>CloudFront</code> مسار <code>/images/*</code> مباشرة إلى <code>S3</code> عبر <code>IMAGE_BASE_URL=/images</code> مع بقاء <code>app.py</code> بدون أي تعديل."
+    }
+  },
+  {
+    id: "Q5", cat: "arch", ref: "§13",
+    en: {
+      q: "Why 5 Gunicorn sync workers per server instead of 2 or threaded workers?",
+      say: "The starter README's 2 workers assumed MySQL shared one laptop; with RDS separate on 2 vCPUs, <code>(2 × 2) + 1 = 5</code> sync workers stops one slow request from blocking others.",
+      push: "Sync workers keep DB connection math exact (1 worker = at most 1 DB connection), so <code>max 5</code> servers = <code>25</code> connections — safely below <code>db.t3.micro</code>'s ~60 limit."
+    },
+    ar: {
+      q: "لماذا 5 عمليات <code>Gunicorn sync workers</code> لكل خادم بدلاً من 2 أو <code>threaded</code>؟",
+      say: "رقم 2 في الـ README افترض وجود <code>MySQL</code> على نفس الجهاز؛ أما مع فصل <code>RDS</code> ووجود <code>2 vCPUs</code> فالمعادلة <code>(2 × 2) + 1 = 5</code> تمنع أي طلب بطيء من حجب الزوار.",
+      push: "عمليات <code>sync</code> تجعل حساب اتصالات القاعدة دقيقاً: <code>max 5</code> خوادم × 5 = <code>25</code> اتصالاً كحد أقصى — أقل بأمان من حد <code>db.t3.micro</code> (~60)."
+    }
+  },
+  {
+    id: "Q6", cat: "arch", ref: "§4",
+    en: {
+      q: "Why put CloudFront in front of dynamic HTML pages, not just /images/*?",
+      say: "ACM and Route 53 are blocked in the sandbox and <code>*.elb.amazonaws.com</code> cannot get a trusted TLS certificate, so CloudFront provides trusted HTTPS and unifies S3 photos and ALB pages under one URL.",
+      push: "The default <code>*</code> behavior enforces <code>CachingDisabled</code> + <code>AllViewer</code>, guaranteeing carts, query strings, and <code>/admin/orders</code> Basic Auth never cache or leak."
+    },
+    ar: {
+      q: "لماذا وضعتم <code>CloudFront</code> أمام صفحات <code>HTML</code> الديناميكية وليس فقط أمام <code>/images/*</code>؟",
+      say: "خدمتا <code>ACM</code> و <code>Route 53</code> محجوبتان في الـ Sandbox ولا يمكن إصدار شهادة <code>TLS</code> لنطاق <code>*.elb.amazonaws.com</code>، لذا وفّر <code>CloudFront</code> تشفير <code>HTTPS</code> موثوقاً ووحّد الصور والصفحات تحت رابط واحد.",
+      push: "المسار الافتراضي <code>*</code> يفرض <code>CachingDisabled</code> + <code>AllViewer</code> لضمان عدم تخزين سلة المشتريات أو <code>Basic Auth</code> في الكاش أبداً."
+    }
+  },
+  {
+    id: "Q7", cat: "arch", ref: "§20",
+    en: {
+      q: "How can you prove 99.9% uptime in a 2-day hackathon?",
+      say: "We do not claim to mathematically prove an annual <code>99.9%</code> SLA (≤ 8.76 h/yr) in 48 hours — we state <code>99.9%</code> openly as our architecture target and prove every live mechanism behind it.",
+      push: "Live proofs: Multi-AZ RDS, 3-AZ Auto Scaling self-healing (<code>~22 s</code> drain, <code>0</code> lost orders), <code>0.00%</code> errors across <code>53,137</code> load-test requests, and a global CloudFront 5xx alarm in <code>us-east-1</code>."
+    },
+    ar: {
+      q: "كيف تثبتون توافرية <code>99.9%</code> في هاكاثون مدته يومان؟",
+      say: "لا ندّعي إثبات <code>SLA</code> سنوي (≤ 8.76 ساعة/سنة) في 48 ساعة — بل نصرح بأن <code>99.9%</code> هو هدفنا المعماري (<code>Architecture Target</code>) ونثبت حياً كل آلية تحققه.",
+      push: "الأدلة الحية: <code>Multi-AZ RDS</code>، تعافي <code>3-AZ ASG</code> خلال <code>~22 s</code> بصفر طلبات ضائعة، <code>0.00%</code> أخطاء عبر <code>53,137</code> طلباً، وإنذار <code>CloudFront 5xx</code> العالمي."
+    }
+  },
+
+  // ================= AI & GUARDRAILS =================
+  {
+    id: "Q8", cat: "ai", ref: "§30, §31",
+    en: {
+      q: "Why build two Bedrock GenAI features instead of one?",
+      say: "They deliver complementary value: <code>translate_products.py</code> powers <code>210</code> descriptions across <code>8</code> live languages (<code>/product/16</code>), while <code>adviser.py</code> emails Abu Khalid 5 grounded Arabic weekly actions for ~25 SAR/yr.",
+      push: "On the starter data, <code>adviser.py</code> surfaced real <code>10.5×</code> and <code>9.3×</code> gift bundles, <code>15%</code> capped slow-mover discounts with a margin reminder, and Ramadan stock checks — all with <code>0</code> edits to <code>app.py</code>."
+    },
+    ar: {
+      q: "لماذا بنيتم ميزتين على <code>Amazon Bedrock</code> بدلاً من ميزة واحدة؟",
+      say: "تقدمان قيمة متكاملة: <code>translate_products.py</code> ولّد <code>210</code> أوصاف لـ <code>8</code> لغات حيّة (<code>/product/16</code>)، بينما يرسل <code>adviser.py</code> لأبو خالد 5 توصيات أسبوعية بالعربية بتكلفة ~25 ريال/سنة.",
+      push: "استخرج <code>adviser.py</code> من البيانات الأولية حزم هدايا حقيقية بنسبة <code>10.5×</code> و <code>9.3×</code>، وخصومات مؤقتة بحد <code>15%</code> مع تذكير بهامش الربح — بدون لمس <code>app.py</code>."
+    }
+  },
+  {
+    id: "Q9", cat: "ai", ref: "§30",
+    en: {
+      q: "Why Amazon Nova Pro in sandbox when production plans Claude Opus 5.5 — and how do you guarantee valid JSON?",
+      say: "Anthropic's Marketplace use-case form is blocked in the sandbox, so we switched cleanly to our documented Plan B: first-party <code>us.amazon.nova-pro-v1:0</code> scoped strictly to 3 US Regions (zero <code>*</code> wildcards).",
+      push: "In UAE production, Nova Pro runs in-Region (<code>me-central-1</code>) or Claude Opus 5.5 can be enabled. Both scripts enforce JSON via prompt rules, fence stripping, and deterministic Python validation with retry so 100% of text passes Guardrails."
+    },
+    ar: {
+      q: "لماذا <code>Amazon Nova Pro</code> في الـ Sandbox بينما الخطة الإنتاجية <code>Claude Opus 5.5</code> — وكيف تضمنون صحة <code>JSON</code>؟",
+      say: "فورم <code>Anthropic Marketplace</code> محجوب في الـ Sandbox، ففعّلنا خطتنا البديلة الموثّقة (<code>Plan B</code>): نموذج AWS الأصلي <code>us.amazon.nova-pro-v1:0</code> محصوراً ضمن 3 مناطق أمريكية فقط بلا <code>*</code>.",
+      push: "في إنتاج الإمارات يمكن تشغيل <code>Nova Pro</code> محلياً أو تفعيل <code>Claude Opus 5.5</code>؛ ويفرض السكربتان بنية <code>JSON</code> صارمة مع تحقق <code>Python</code> حتمي وإعادة محاولة لتمر 100% من النصوص عبر <code>Guardrails</code>."
+    }
+  },
+  {
+    id: "Q10", cat: "ai", ref: "§31",
+    en: {
+      q: "What broke during Bedrock Guardrail testing (v1 → v3), and what did you verify live?",
+      say: "Guardrail <code>jn74ox9yyf20</code> <code>v1</code> hit two real Arabic false positives: PII <code>Name</code> blocked <code>دهن عود هندي</code> (<code>OUD-002</code>) and <code>ReligiousRewardClaims</code> blocked <code>مسك الطهارة</code> (<code>PRF-001</code>).",
+      push: "Tuning <code>v1 → v3</code> kept Harmful Content, Prompt Attack (<code>High</code>), Profanity, <code>MedicalHealthClaims</code>, <code>FakeUrgencyOrAutoChanges</code>, and contact PII — passing all <code>210</code> translations (<code>0</code> placeholders) while blocking <code>3/3</code> adversarial probes live (<code>GUARDRAIL_INTERVENED</code>)."
+    },
+    ar: {
+      q: "ماذا تعطل أثناء اختبار <code>Bedrock Guardrail</code> (<code>v1 → v3</code>) وماذا أثبتم حياً؟",
+      say: "في النسخة <code>v1</code> ظهرت حالتا حجب خاطئ بالعربية: مرشح <code>PII Name</code> حجب <code>دهن عود هندي</code>، وحجب <code>ReligiousRewardClaims</code> منتج <code>مسك الطهارة</code>.",
+      push: "الضبط من <code>v1 → v3</code> أبقى فلاتر المحتوى الضار و <code>Prompt Attack (High)</code> والادعاءات الطبية والاستعجال الوهمي وبيانات الاتصال — فاجتازت الـ <code>210</code> ترجمة بـ <code>0</code> أخطاء، وحظر <code>3/3</code> اختبارات تحايل حياً (<code>GUARDRAIL_INTERVENED</code>)."
+    }
+  },
+  {
+    id: "Q11", cat: "ai", ref: "§30, §31",
+    en: {
+      q: "Why did Nova Pro output 'medium' confidence on 2 orders when the prompt asked for 'low' below 5?",
+      say: "Because LLMs treat prompts as soft guidance — which is exactly why we never rely on prompts alone and never let AI auto-edit prices or stock.",
+      push: "We enforce three deterministic guard layers: Guardrail <code>v3</code>, Python schema validation (valid SKUs, <code>≤ 20%</code> discount cap, future dates, <code>≤ 5</code> actions, plus deterministic confidence clamping), and human-in-the-loop owner sign-off."
+    },
+    ar: {
+      q: "لماذا أخرج <code>Nova Pro</code> ثقة <code>medium</code> لطلبين رغم أن الـ prompt طلب <code>low</code> لأقل من 5 طلبات؟",
+      say: "لأن النماذج اللغوية تتعامل مع الـ prompt كإرشاد مرن لا كضمان حتمي — ولهذا لا نعتمد على الـ prompt وحده ولا نسمح للـ AI بتعديل الأسعار تلقائياً أبداً.",
+      push: "نفرض 3 طبقات أمان حتمية: <code>Guardrail v3</code>، وتحقق <code>Python</code> صارم (صحة الـ SKU، حد الخصم، التواريخ، وإمكانية تثبيت <code>confidence = low</code> برمجياً)، وموافقة أبو خالد البشرية."
+    }
+  },
+  {
+    id: "Q12", cat: "ai", ref: "§31",
+    en: {
+      q: "Why no Bedrock Knowledge Base (RAG), and why run translate_products.py as an on-demand CLI?",
+      say: "The entire catalog is 30 SKUs (~12 KB), which fits directly inside the prompt without paying for OpenSearch Serverless (also blocked in the sandbox).",
+      push: "Running <code>translate_products.py</code> as an on-demand CLI gives human review (<code>--preview</code> before <code>--apply</code>), burns <code>0 MiB</code> idle RAM on <code>t3.micro</code>, and avoids paid Bedrock VPC endpoints (~$8.83/mo/AZ)."
+    },
+    ar: {
+      q: "لماذا لم تستخدموا <code>Bedrock Knowledge Base</code> (<code>RAG</code>)، ولماذا يعمل <code>translate_products.py</code> كأداة <code>CLI</code>؟",
+      say: "الكتالوج كاملاً 30 منتجاً فقط (~12 KB) يتسع مباشرة في الـ prompt دون دفع تكلفة <code>OpenSearch Serverless</code> (المحجوبة أيضاً في الـ Sandbox).",
+      push: "تشغيله كـ <code>CLI</code> عند الطلب يضمن مراجعة بشرية (<code>--preview</code> قبل <code>--apply</code>)، ويستهلك <code>0 MiB</code> رام خامد، ويتفادى نقاط نهاية <code>VPC</code> المدفوعة لـ <code>Bedrock</code>."
+    }
+  },
+
+  // ================= SECURITY & PDPL =================
+  {
+    id: "Q13", cat: "security", ref: "§11, §16, §17",
+    en: {
+      q: "How do you guarantee no one on the internet can reach RDS or SSH into an app server?",
+      say: "RDS sits in 3 private subnets (<code>Publicly accessible = No</code>) accepting TCP <code>3306</code> only from <code>dar-al-oud-app-sg</code>, while EC2 has zero SSH keys and port <code>22</code> is closed everywhere.",
+      push: "All admin and DB load sessions run through IAM-authenticated, logged <strong>SSM Session Manager</strong>, and <code>dar-al-oud-app-sg</code> accepts only TCP <code>80</code> from <code>dar-al-oud-alb-sg</code> (<code>CIDRs: []</code> verified via CloudShell)."
+    },
+    ar: {
+      q: "كيف تضمنون استحالة وصول الإنترنت إلى <code>RDS</code> أو الدخول بـ <code>SSH</code> إلى الخوادم؟",
+      say: "قاعدة <code>RDS</code> داخل 3 شبكات خاصة (<code>Publicly accessible = No</code>) لا تقبل <code>TCP 3306</code> إلا من <code>app-sg</code>، والخوادم بلا مفاتيح <code>SSH</code> ومنفذ <code>22</code> مغلق في كل مكان.",
+      push: "أي وصول إداري يتم عبر <strong>SSM Session Manager</strong> الموثّق بـ <code>IAM</code>، ومجموعة <code>app-sg</code> لا تقبل إلا <code>TCP 80</code> من <code>alb-sg</code> (مُثبت بـ <code>CloudShell</code>: <code>CIDRs: []</code>)."
+    }
+  },
+  {
+    id: "Q14", cat: "security", ref: "§16, §26",
+    en: {
+      q: "Isn't putting EC2 app servers in public subnets insecure?",
+      say: "App servers store zero customer data (RDS and S3 are private, secrets are in Parameter Store), have port <code>22</code> closed, and accept traffic solely from the ALB security group.",
+      push: "Moving 2 servers to private subnets requires NAT Gateways (<code>$29.43/mo</code> single-AZ SPOF or <code>$95.13/mo</code> across 3 AZs — more than the entire store's AWS bill), so NAT + private app subnets are documented as a later-stage upgrade."
+    },
+    ar: {
+      q: "أليس وضع خوادم التطبيق <code>EC2</code> في شبكات عامة (<code>public subnets</code>) مخاطرة أمنية؟",
+      say: "خوادم التطبيق لا تخزّن أي بيانات عملاء (<code>RDS</code> و <code>S3</code> خاصّان والأسرار في <code>Parameter Store</code>)، ومنفذ <code>22</code> مغلق، ولا تقبل اتصالاً إلا من <code>alb-sg</code>.",
+      push: "نقل خادمين لشبكات خاصة يفرض <code>NAT Gateways</code> بتكلفة <code>$29.43/mo</code> (نقطة فشل وحيدة) أو <code>$95.13/mo</code> لـ 3 <code>AZs</code> — أكثر من فاتورة المتجر كلها!"
+    }
+  },
+  {
+    id: "Q15", cat: "security", ref: "§4, §17",
+    en: {
+      q: "How do you stop attackers from bypassing CloudFront to hit the ALB or S3 directly?",
+      say: "Two locks: the ALB security group accepts port <code>80</code> only from AWS's CloudFront prefix list (<code>pl-3b927c52</code>), and the ALB listener enforces a secret <code>X-Origin-Verify</code> header (default <code>403</code>). S3 is locked to CloudFront OAC.",
+      push: "Direct <code>curl</code> to the ALB DNS times out live while CloudFront returns <code>HTTP/2 200</code>. Production go-live adds a custom domain + ACM <code>HTTPS-only</code> origin + AWS WAF rate limiting."
+    },
+    ar: {
+      q: "كيف تمنعون تجاوز <code>CloudFront</code> للوصول المباشر إلى <code>ALB</code> أو <code>S3</code>؟",
+      say: "بقفلين: <code>alb-sg</code> لا يقبل منفذ <code>80</code> إلا من قائمة بادئات <code>CloudFront</code> (<code>pl-3b927c52</code>)، والـ Listener يتحقق من هيدر <code>X-Origin-Verify</code> السري (وإلا <code>403</code>). و <code>S3</code> مغلق حصراً على <code>CloudFront OAC</code>.",
+      push: "اختبار <code>curl</code> المباشر على <code>ALB</code> يفشل بالـ timeout بينما <code>CloudFront</code> يعيد <code>HTTP/2 200</code>. وعند الإطلاق الإنتاجي نضيف <code>ACM HTTPS</code> و <code>AWS WAF</code>."
+    }
+  },
+  {
+    id: "Q16", cat: "security", ref: "§19",
+    en: {
+      q: "Why Parameter Store SecureString instead of Beanstalk properties or Secrets Manager?",
+      say: "Secrets Manager is blocked on the hackathon menu, while Standard <code>SecureString</code> parameters (KMS encrypted) are free and keep passwords off Khalid's Beanstalk console and out of Git.",
+      push: "All 6 secrets live in SSM Parameter Store; <code>.ebextensions</code> injects only the 5 app secrets to EC2, while <code>cloudfront-secret</code> is explicitly excluded from the EC2 IAM role."
+    },
+    ar: {
+      q: "لماذا <code>Parameter Store SecureString</code> بدلاً من خصائص <code>Beanstalk</code> أو <code>Secrets Manager</code>؟",
+      say: "<code>Secrets Manager</code> محجوب في قائمة الهاكاثون، بينما <code>Standard SecureString</code> (مشفر بـ <code>KMS</code>) مجاني ويمنع ظهور كلمات المرور نصياً في لوحة <code>Beanstalk</code> أو في <code>Git</code>.",
+      push: "الأسرار الـ 6 كلها مشفّرة في <code>SSM</code>؛ و <code>.ebextensions</code> يمرّر 5 أسرار تطبيق فقط للـ <code>EC2</code> بينما يُمنع الوصول إلى <code>cloudfront-secret</code>."
+    }
+  },
+  {
+    id: "Q17", cat: "security", ref: "§28, §30",
+    en: {
+      q: "How do you enforce least privilege across MySQL users and IAM roles?",
+      say: "After setup, the RDS <code>admin</code> user is never used; we run 3 scoped MySQL users (<code>store</code>, <code>notifier</code>, <code>adviser</code>) and zero <code>*</code> wildcards in IAM.",
+      push: "Verified live: MySQL blocks <code>adviser</code> from reading <code>orders</code> with error <code>1142</code>, EC2 role accesses only 5 SSM params & 3 SNS topics (blocking <code>critical</code>), and Photo Lambda clears only distribution <code>E12CBJC0IFDDSY</code>."
+    },
+    ar: {
+      q: "كيف تطبّقون مبدأ أقل صلاحية (<code>Least Privilege</code>) في <code>MySQL</code> و <code>IAM</code>؟",
+      say: "لا يُستخدم حساب <code>admin</code> بعد التهيئة؛ نعمل بـ 3 مستخدمي <code>MySQL</code> مقيّدين (<code>store</code>, <code>notifier</code>, <code>adviser</code>) ودون أي <code>*</code> wildcard في <code>IAM</code>.",
+      push: "مُثبت حياً: <code>MySQL</code> ترفض قراءة <code>adviser</code> لجدول <code>orders</code> بالخطأ <code>1142</code>، ودور <code>EC2</code> محصور بـ 5 أسرار و 3 مواضيع <code>SNS</code> فقط (يحجب <code>critical</code>)."
+    }
+  },
+  {
+    id: "Q18", cat: "security", ref: "§27.1, §31",
+    en: {
+      q: "How does your architecture comply with Saudi PDPL (Article 29 + SDAIA)?",
+      say: "Zero PII ever reaches Bedrock (hard MySQL error <code>1142</code> on <code>orders</code> + <code>adviser_orders</code> view + Guardrail <code>v3</code> + no training), and transactional cross-border storage complies openly under PDPL Article 29.",
+      push: "Production uses unmodified <strong>SDAIA C2P Standard Contractual Clauses (SCCs)</strong> via the AWS DPA, a documented <strong>Transfer Risk Assessment (TRA)</strong>, and a checkout privacy notice — ready to migrate into the <strong>AWS Saudi Arabia Region</strong> (planned <code>me-central-2</code>) once GA."
+    },
+    ar: {
+      q: "كيف تتوافقون مع نظام حماية البيانات الشخصية السعودي (<code>PDPL</code> المادة 29 + <code>SDAIA</code>)؟",
+      say: "صفر <code>PII</code> تصل إلى <code>Bedrock</code> (عزل صلب بـ <code>MySQL Error 1142</code> + <code>adviser_orders</code> view + <code>Guardrail v3</code> + عدم تدريب)، والنقل التشغيلي عابر الحدود مُدار بشفافية وفق المادة 29.",
+      push: "نعتمد <strong>بنود <code>SDAIA C2P SCCs</code> غير المعدّلة</strong> عبر <code>AWS DPA</code> وتقييم مخاطر النقل <strong><code>TRA</code></strong> وإشعار خصوصية عند الدفع — مع مسار انتقال مباشر إلى <strong>منطقة AWS السعودية</strong> فور إطلاقها."
+    }
+  },
+
+  // ================= COST & BUSINESS CASE =================
+  {
+    id: "Q19", cat: "cost", ref: "§25, §27.8",
+    en: {
+      q: "How much does Abu Khalid actually save per year — and what about actual out-of-pocket cash?",
+      say: "All-in yearly cost drops from <code>7,980 SAR/yr</code> today to <code>4,763–5,363 SAR/yr</code> On-Demand (33–40% less) or <code>4,296–4,896 SAR/yr</code> on a 1-year plan (39–46% less), over 70% under the $400/mo cap.",
+      push: "Excluding Khalid's time (pure cash): today is <code>1,980 SAR/yr</code> vs AWS+DR <code>4,163 SAR/yr</code> On-Demand (<code>+2,183 SAR/yr</code>) or <code>3,696 SAR/yr</code> on 1-yr plan (<code>+1,716 SAR/yr</code>). One repeat of last Ramadan's <code>18,000 SAR</code> outage costs <strong>&gt;8×</strong> that cash difference, and Khalid regains 8–9 h/mo."
+    },
+    ar: {
+      q: "كم يوفّر أبو خالد سنوياً فعلياً — وماذا عن الكاش الصافي خارج وقت خالد؟",
+      say: "تنخفض التكلفة السنوية من <code>7,980 SAR/yr</code> اليوم إلى <code>4,763–5,363 SAR/yr</code> بنظام <code>On-Demand</code> (توفير 33–40%) أو <code>4,296–4,896 SAR/yr</code> بخطة سنة (توفير 39–46%) — أقل بأكثر من 70% من سقف <code>$400/mo</code>.",
+      push: "بالكاش فقط (دون وقت خالد): اليوم <code>1,980 SAR/yr</code> مقابل AWS+DR بـ <code>4,163</code> (أو <code>3,696</code> بخطة سنة) — فرق <code>+1,716–2,183 SAR/yr</code> فقط، بينما انقطاع رمضان واحد (<code>18,000 SAR</code>) يكلف <strong>أكثر من 8 أضعاف</strong> هذا الفرق!"
+    }
+  },
+  {
+    id: "Q20", cat: "cost", ref: "§27.2, §27.8",
+    en: {
+      q: "Why start On-Demand for 1–3 months before committing to a 1-year plan (Start, Then Commit)?",
+      say: "Waiting 3 months through Ramadan costs at most <code>117 SAR</code> ($31) extra while protecting Abu Khalid from locking a non-cancellable <code>1,452 SAR</code> ($387) commitment on day one — an 8:1 downside advantage.",
+      push: "After Ramadan validates real sizing, Abu Khalid locks in a 1-yr No Upfront plan (<code>$81.51/mo</code>, saves <code>467 SAR/yr</code>) or 1-yr DB Upfront (<code>$77.42 eff.</code>, saves <code>651 SAR/yr</code>). Note: <code>$41.60/mo</code> (ALB, IPv4, CF, CW) cannot be discounted."
+    },
+    ar: {
+      q: "لماذا البدء بنظام <code>On-Demand</code> لمدة 1–3 أشهر قبل الالتزام بخطة السنة (<code>Start, Then Commit</code>)؟",
+      say: "الانتظار 3 أشهر عبر رمضان يكلف على الأكثر <code>117 SAR</code> ($31) إضافية فقط، ويحمي أبو خالد من تجميد التزام غير قابل للإلغاء بقيمة <code>1,452 SAR</code> ($387) من اليوم الأول — حماية 8:1.",
+      push: "بعد قياس ضغط رمضان الفعلي نلتزم بخطة سنة بدون مقدم (<code>$81.51/mo</code>، توفير <code>467 SAR/yr</code>) أو مقدم القاعدة (توفير <code>651 SAR/yr</code>). ملاحظة: <code>$41.60/mo</code> (ALB و IPv4 و CF) لا تخضع للخصم."
+    }
+  },
+  {
+    id: "Q21", cat: "cost", ref: "§27.6",
+    en: {
+      q: "Why not downsize to t4g.nano (512 MiB) to save $7.44/mo (335 SAR/yr)?",
+      say: "Live <code>free -m</code> on <code>t3.micro</code> measured <code>394 / 916 MiB</code> web-only and <code>465 / 916 MiB</code> with all 3 <code>Procfile</code> processes (<code>303 MiB</code> available, <code>0</code> swap) — exceeding <code>t4g.nano</code>'s ~450 MiB usable RAM.",
+      push: "That proves <code>t4g.nano</code> would OOM-kill under traffic — and a single hour of Ramadan downtime (<code>~375 SAR</code>) erases a full year of <code>nano</code> savings (<code>335 SAR</code>)."
+    },
+    ar: {
+      q: "لماذا لم تنزلوا إلى <code>t4g.nano</code> (<code>512 MiB</code>) لتوفير <code>$7.44/mo</code> (<code>335 SAR/yr</code>)؟",
+      say: "قياس <code>free -m</code> الحي أظهر <code>394 / 916 MiB</code> للويب فقط، و <code>465 / 916 MiB</code> مع العمليات الثلاث في <code>Procfile</code> (<code>303 MiB</code> متاح) — وهو يتجاوز فعلياً الذاكرة المتاحة في <code>t4g.nano</code> (~450 MiB).",
+      push: "هذا يثبت عملياً خطر <code>OOM-kill</code> على <code>nano</code> — وساعة توقف واحدة في رمضان (<code>~375 SAR</code>) تمسح توفير سنة كاملة من <code>nano</code> (<code>335 SAR</code>)."
+    }
+  },
+  {
+    id: "Q22", cat: "cost", ref: "§27.1",
+    en: {
+      q: "Why UAE (me-central-1) across the 4 Regions you priced — why not Bahrain or US East?",
+      say: "US East (<code>$79.27/mo</code>) is far from pilgrims and shares N. Virginia with CloudFront's alarm; Bahrain (<code>$91.25/mo</code>) does NOT support AWS RDS cross-Region automated backup replication, breaking DR.",
+      push: "UAE (<code>$91.88/mo</code>, <code>$92.51</code> w/ DR) adds only <code>+$12.61/mo</code> (<code>568 SAR/yr</code>) over US East for regional speed + working Frankfurt DR, while still saving 33–40% until AWS Saudi Arabia opens."
+    },
+    ar: {
+      q: "لماذا الإمارات (<code>me-central-1</code>) من بين الـ 4 مناطق التي سعّرتموها — ولماذا ليس البحرين أو <code>us-east-1</code>؟",
+      say: "أمريكا (<code>$79.27/mo</code>) بعيدة عن الحجاج ومشتركة مع إنذار <code>CloudFront</code>؛ والبحرين (<code>$91.25/mo</code>) لا تدعم نسخ احتياطيات <code>RDS</code> الآلية عبر المناطق، ما يكسر خطة الـ <code>DR</code>.",
+      push: "الإمارات (<code>$92.51/mo</code> مع الـ DR) تزيد فقط <code>+$12.61/mo</code> (<code>568 SAR/yr</code>) عن أمريكا مقابل سرعة إقليمية و DR شغال في فرانكفورت، حتى تفتح منطقة السعودية."
+    }
+  },
+  {
+    id: "Q23", cat: "cost", ref: "§26, §27.4",
+    en: {
+      q: "Why are Public IPv4 charges ($18.25/mo) ~20% of the AWS bill, and how do you prevent bill shock?",
+      say: "AWS charges <code>$3.65/mo</code> per public IPv4 (3 ALB + 2 EC2 = <code>$18.25/mo</code>); dropping 2 EC2 IPs saves <code>$7.30/mo</code> but forces NAT Gateways costing <code>$33–$98/mo</code>.",
+      push: "Three guardrails prevent bill shock: hard <code>max 5</code> ASG cap (<code>$128.12/mo</code> worst-case ceiling = 68% under $400), 15-min <code>scaling-above-2</code> alarm, and AWS Budgets at <code>$105</code> / <code>$129</code> (live sandbox capped at <code>$30</code>, <code>$0.00</code> used)."
+    },
+    ar: {
+      q: "لماذا تشكل رسوم <code>Public IPv4</code> (<code>$18.25/mo</code>) نحو 20% من الفاتورة، وكيف تمنعون الفواتير المفاجئة؟",
+      say: "تفرض AWS رسم <code>$3.65/mo</code> لكل <code>IPv4</code> عام (3 للـ ALB + 2 للـ EC2 = <code>$18.25/mo</code>)؛ إزالة عنواني EC2 توفر <code>$7.30</code> فقط لكنها تفرض <code>NAT Gateways</code> بـ <code>$33–$98/mo</code>.",
+      push: "وثلاثة ضوابط تمنع المفاجآت: سقف <code>max 5</code> خوادم (<code>$128.12/mo</code> أسوأ سيناريو)، إنذار <code>scaling-above-2</code> بعد 15 دقيقة، وميزانية <code>AWS Budgets</code> عند <code>$105/$129</code> (والـ Sandbox <code>$30</code> ومصروفها <code>$0.00</code>)."
+    }
+  },
+
+  // ================= EMAILS, ALERTS & MONITORING =================
+  {
+    id: "Q24", cat: "alerts", ref: "§24, §28",
+    en: {
+      q: "Who receives which emails and alerts — why split into 4 separate SNS topics?",
+      say: "We split SNS into 4 role-separated topics: <code>orders</code> (Abu Khalid), <code>adviser</code> (both), <code>ops</code> (Khalid only), and <code>critical</code> (both) — so Abu Khalid gets zero technical noise while critical outages never depend on Khalid alone.",
+      push: "See the routing table above: sending everything to both causes alert fatigue on routine deploys; sending everything to Khalid alone leaves Abu Khalid blind if Khalid is asleep or in class."
+    },
+    ar: {
+      q: "من يستلم أي إيميلات وإنذارات — ولماذا فصلتموها إلى 4 مواضيع <code>SNS</code>؟",
+      say: "فصلنا <code>SNS</code> إلى 4 مواضيع حسب الدور: <code>orders</code> (أبو خالد)، <code>adviser</code> (الاثنان)، <code>ops</code> (خالد فقط)، و <code>critical</code> (الاثنان) — فلا يزعج أبو خالد أي تنبيه تقني، ولا يتوقف رصد الأعطال الحرجة على خالد وحده.",
+      push: "انظر جدول التوزيع أعلاه: إرسال كل شيء للاثنين يسبب إرهاق التنبيهات، وإرسال كل شيء لخالد فقط يترك أبو خالد بلا علم عند عطل حرج."
+    }
+  },
+  {
+    id: "Q25", cat: "alerts", ref: "§28",
+    en: {
+      q: "How do notifier.py order emails guarantee zero missed orders, zero duplicates, and zero old-order spam?",
+      say: "Each server's <code>Procfile</code> sidecar polls every 60 s, inserts <code>order_id</code> into <code>notified_orders</code> (primary key), publishes to <code>dar-al-oud-orders</code>, and only then commits.",
+      push: "MySQL's PK lock blocks duplicates across 2+ servers, rollback on SNS failure guarantees no missed order, <code>wait_timeout = 120</code> clears stuck locks, and pre-seeding orders 1–60 stopped old-order spam (verified live with Order #69 & Order #70)."
+    },
+    ar: {
+      q: "كيف يضمن <code>notifier.py</code> عدم ضياع أي طلب، وعدم التكرار، وعدم إرسال الطلبات القديمة؟",
+      say: "يفحص كل 60 ثانية، ويدرج <code>order_id</code> في جدول <code>notified_orders</code> (مفتاح أساسي <code>PK</code>)، ثم يرسل إلى <code>dar-al-oud-orders</code>، وبعدها فقط ينفّذ <code>COMMIT</code>.",
+      push: "قفل <code>PK</code> يمنع التكرار بين خادمين أو أكثر، والتراجع عند فشل <code>SNS</code> يمنع ضياع أي طلب، وتعبئة الطلبات 1–60 مسبقاً منعت إرسال القديم (مُثبت حياً بالطلب #69 و #70)."
+    }
+  },
+  {
+    id: "Q26", cat: "alerts", ref: "§20, §29",
+    en: {
+      q: "Doesn't a shallow /health endpoint hide a database failure — how do you detect DB or Region outages?",
+      say: "Intentional design: checking RDS inside <code>/health</code> causes Auto Scaling to kill healthy web servers during a normal 1–2 min Multi-AZ failover, turning a brief pause into a long outage.",
+      push: "We catch DB and full-Region failures through 3 layers: <code>alb-5xx-errors</code> (5 min → ops), instant RDS Event Subscription emails (failover/failure), and global <code>cloudfront-5xx-store-down</code> in <code>us-east-1</code> (≥75% 5xx for 10 min → critical)."
+    },
+    ar: {
+      q: "ألا يُخفي فحص <code>/health</code> السطحي عطل قاعدة البيانات — كيف ترصدون أعطال <code>RDS</code> أو المنطقة؟",
+      say: "تصميم مقصود: فحص <code>RDS</code> داخل <code>/health</code> يجعل <code>Auto Scaling</code> يقتل الخوادم السليمة أثناء تبديل <code>Multi-AZ</code> الطبيعي (1–2 دقيقة)، فيحوّل توقفاً قصيراً لانقطاع طويل.",
+      push: "نرصد أعطال القاعدة والمنطقة عبر 3 طبقات: إنذار <code>alb-5xx-errors</code> (5 دقائق)، إشعارات <code>RDS Events</code> الفورية، وإنذار <code>cloudfront-5xx-store-down</code> العالمي في <code>us-east-1</code> (≥75% لمدة 10 دقائق)."
+    }
+  },
+  {
+    id: "Q27", cat: "alerts", ref: "§22, §27.4",
+    en: {
+      q: "How do S3 photo updates invalidate CloudFront automatically, and why use a CloudWatch alarm for scaling instead of Budgets?",
+      say: "Uploading under S3 <code>images/</code> invokes Lambda <code>dar-al-oud-cloudfront-invalidate</code> (outside VPC) which clears updated paths in ~5 s (monitored by <code>photo-lambda-errors</code>).",
+      push: "AWS Budgets updates only ~3 times/day and a 3rd server costs ~$0.34/day, so CloudWatch alarm <code>dar-al-oud-scaling-above-2</code> alerts Khalid in 15 minutes instead of waiting hours."
+    },
+    ar: {
+      q: "كيف تُحدّث صور <code>S3</code> ذاكرة <code>CloudFront</code> تلقائياً، ولماذا إنذار <code>CloudWatch</code> للتوسع بدل <code>Budgets</code>؟",
+      say: "رفع صورة في <code>S3 images/</code> يشغّل دالة <code>Lambda</code> خارج الـ <code>VPC</code> تمسح مسار الصورة من <code>CloudFront</code> خلال ~5 ثوانٍ (تراقبها <code>photo-lambda-errors</code>).",
+      push: "أما <code>AWS Budgets</code> فيتحدث ~3 مرات يومياً فقط، لذا ينبّه إنذار <code>dar-al-oud-scaling-above-2</code> خالداً خلال 15 دقيقة فوراً عند بقاء سيرفر ثالث نشطاً."
+    }
+  },
+
+  // ================= FAILOVER, SCALING & DR =================
+  {
+    id: "Q28", cat: "failover", ref: "§20, §32",
+    en: {
+      q: "Walk through your live Stop-a-Server test — what happened to active customers?",
+      say: "Our tuned ALB health check (<code>/health</code>, 10 s interval, 2 failures) drained the stopped server in <code>19 s</code> (Run 2) and <code>~22 s</code> (Run 3), while the surviving node served <code>83/83</code> consecutive <code>HTTP 200</code>s.",
+      push: "Because <code>SECRET_KEY</code> lives in SSM Parameter Store, the customer's cart cookie survived the switch, Order <code>#69</code> (<code>SAR 450</code>) completed with <code>0</code> lost orders, and ASG restored 2 full servers in <code>76 s</code> (Run 2) / <code>2 min 27 s</code> (Run 3)."
+    },
+    ar: {
+      q: "اشرحوا ما حدث في اختبار إيقاف خادم حي (<code>Stop-a-Server</code>) — وماذا حدث للعملاء؟",
+      say: "فحص <code>ALB</code> المضبوط (<code>/health</code> كل 10 ثوانٍ وفشلين) سحب الخادم المتوقف خلال <code>19 s</code> (تجربة 2) و <code>~22 s</code> (تجربة 3)، وأعاد الخادم الباقي <code>83/83</code> استجابة <code>HTTP 200</code> متتالية.",
+      push: "لأن <code>SECRET_KEY</code> مشترك في <code>Parameter Store</code>، بقيت السلة سليمة واكتمل الطلب <code>#69</code> (<code>450</code> ريال) بصفر طلبات ضائعة، واستعاد <code>Auto Scaling</code> الخادمين خلال <code>76 s</code> / <code>2 min 27 s</code>."
+    }
+  },
+  {
+    id: "Q29", cat: "failover", ref: "§8, §15, §27.5",
+    en: {
+      q: "Walk through your Auto Scaling load test — why scale at 40% CPU, span 3 AZs (min 2 / max 5), and skip scheduled Ramadan scaling?",
+      say: "80 workers drove <code>53,137</code> requests in <code>285.5 s</code> (<code>186.1 req/s</code>, <code>0.00%</code> errors); CPU peaked at <code>93.41%</code>, scaled <code>2 → 3</code> across 3 AZs, and shrank <code>3 → 2</code> in <code>7 min 33 s</code>.",
+      push: "Scaling at <code>40%</code> up / <code>20%</code> down guarantees a survivor stays ≤80% if one server dies at 40%. Min 2 across 3 free AZ subnets survives any AZ failure; max 5 bounds DB connections (25 ≤ 60) and spend (<code>$128.12/mo</code>). Ramadan shifts 11 days/year so manual schedules fail silently."
+    },
+    ar: {
+      q: "اشرحوا اختبار الضغط و <code>Auto Scaling</code> — لماذا التوسع عند <code>40% CPU</code> و 3 <code>AZs</code> (<code>min 2 / max 5</code>) دون جدولة يدوية لرمضان؟",
+      say: "80 عاملاً ضخّوا <code>53,137</code> طلباً خلال <code>285.5 s</code> (<code>186.1 req/s</code>، <code>0.00%</code> أخطاء)؛ وصل الـ <code>CPU</code> إلى <code>93.41%</code> وتوسع <code>2 → 3</code> عبر 3 <code>AZs</code> ثم عاد <code>3 → 2</code> خلال <code>7 min 33 s</code>.",
+      push: "التوسع عند <code>40%</code> يضمن بقاء الخادم الناجي عند <code>≤80%</code> لو سقط الآخر. و <code>min 2</code> عبر 3 شبكات <code>AZ</code> مجانية يتحمل سقوط أي <code>AZ</code>، و <code>max 5</code> يحصر الاتصالات (25 ≤ 60) والفاتورة. ورمضان يتقدم 11 يوماً كل سنة فالجدولة اليدوية معرضة للنسيان."
+    }
+  },
+  {
+    id: "Q30", cat: "failover", ref: "§7, §21",
+    en: {
+      q: "Why Multi-AZ RDS (MySQL 8.4, 35-day backups), and what happens mid-checkout if the primary DB fails?",
+      say: "Single-AZ loses recent orders and requires 2 AM manual restores, while a 3-node Cluster needs pricey non-<code>t</code> instances and <code>app.py</code> uses one <code>DB_HOST</code>. Mid-checkout, customers see a clean <code>503</code> for 1–2 min while Multi-AZ promotes the synchronous standby — zero confirmed orders lost.",
+      push: "<code>MySQL 8.4</code> avoids <code>MySQL 8.0</code> Extended Support fees; 35-day PITR covers 2–4 week international shipping disputes; checkout is a single transaction so uncommitted orders roll back cleanly and retry succeeds immediately."
+    },
+    ar: {
+      q: "لماذا <code>Multi-AZ RDS</code> (<code>MySQL 8.4</code>، نسخ 35 يوماً)، وماذا يحدث لو تعطلت القاعدة أثناء الدفع؟",
+      say: "<code>Single-AZ</code> يفقد الطلبات الحديثة ويحتاج استعادة يدوية الساعة 2 فجراً، و <code>3-Node Cluster</code> مكلف ولا يدعم <code>app.py</code> فصل القراءة. عند العطل يرى العميل صفحة <code>503</code> نظيفة لدقيقة أو دقيقتين ريثما تترقى النسخة المتزامنة — وصفر طلبات مؤكدة تُفقد.",
+      push: "<code>MySQL 8.4</code> يتجنب رسوم دعم <code>8.0</code> الإضافية، و 35 يوماً <code>PITR</code> تغطي الشحن الدولي والشكاوى، والدفع معاملة واحدة تتراجع بنظافة وتنجح عند إعادة المحاولة."
+    }
+  },
+  {
+    id: "Q31", cat: "failover", ref: "§3, §23",
+    en: {
+      q: "Why mysqldump instead of AWS DMS — and how does your 15-minute cutover & rollback work?",
+      say: "The entire database is <code>16 KB</code> and loads in seconds, whereas DMS still requires a write freeze and forces opening office firewall/VPN ports and <code>ROW</code> binlogs.",
+      push: "Lower DNS TTL days ahead → show static 'We're moving' page → load <code>mysqldump</code> via Session Manager → verify 30 products / 60 orders & pre-seed <code>notified_orders</code> → flip DNS. Restarting the untouched office PC is an instant rollback."
+    },
+    ar: {
+      q: "لماذا <code>mysqldump</code> بدلاً من <code>AWS DMS</code> — وكيف تعمل خطة النقل والتراجع خلال 15 دقيقة؟",
+      say: "قاعدة البيانات كاملة حجمها <code>16 KB</code> وتُحمّل في ثوانٍ، بينما <code>DMS</code> يظل يتطلب تجميد الكتابة وفتح منافذ <code>firewall/VPN</code> في المكتب وتفعيل <code>ROW binlogs</code>.",
+      push: "نخفض <code>DNS TTL</code> مسبقاً ← نعرض صفحة 'ننتقل الآن' ← نرفع <code>mysqldump</code> عبر <code>Session Manager</code> ← نتحقق من 30 منتجاً / 60 طلباً ونهيّئ <code>notified_orders</code> ← نحول <code>DNS</code>. وإعادة تشغيل جهاز المكتب تراجع فوري."
+    }
+  },
+  {
+    id: "Q32", cat: "failover", ref: "§9, §27.3",
+    en: {
+      q: "Why Backup-and-Restore DR in Frankfurt (4-hr RTO, $0.63/mo) instead of a running Read Replica — and why isn't DR live in the sandbox?",
+      say: "A running Read Replica costs <code>753 SAR/yr</code> (<code>$16.73/mo</code>) every year just to save ~2 hours once, whereas Frankfurt backups + S3 CRR + <code>$0</code> pre-built VPC/Beanstalk scaffolding achieve <code>&lt;4 hr</code> RTO for <code>$0.63/mo</code>.",
+      push: "Hackathon rules restrict live builds to one assigned Region (<code>us-east-1</code>) and block cross-Region IAM actions — we enabled S3 Versioning + 35-day RDS backups live and documented Read Replica (DR C) as an optional upgrade."
+    },
+    ar: {
+      q: "لماذا <code>Backup-and-Restore DR</code> في فرانكفورت (<code>4-hr RTO</code>، <code>$0.63/mo</code>) بدلاً من <code>Read Replica</code> — ولماذا ليس منشوراً في الـ Sandbox؟",
+      say: "تشغيل <code>Read Replica</code> يكلف <code>753 SAR/yr</code> (<code>$16.73/mo</code>) كل سنة لتوفير ساعتين مرة واحدة، بينما نسخ فرانكفورت + <code>S3 CRR</code> وهيكلة <code>VPC/Beanstalk</code> الجاهزة مجاناً تحقق <code>RTO &lt; 4 hr</code> بـ <code>$0.63/mo</code>.",
+      push: "قواعد الهاكاثون وصلاحيات <code>IAM</code> تحصر البناء في منطقة واحدة (<code>us-east-1</code>)، لذا فعّلنا <code>S3 Versioning</code> ونسخ 35 يوماً حياً ووثّقنا الـ <code>Read Replica</code> كترقية اختيارية."
+    }
+  }
+];
+
+const WHY_NOT_X = [
+  { en: { t: "Amazon Lightsail", r: "No Auto Scaling — fails Must-have #3 (Ready for Ramadan)." }, ar: { t: "Amazon Lightsail", r: "لا يدعم Auto Scaling — يفشل في المتطلب الأساسي #3 (الجاهزية لرمضان)." } },
+  { en: { t: "ECS / Aurora / Secrets Manager / Route 53 / ACM / WAF / EventBridge", r: "Blocked on the hackathon allowed service menu; replaced cleanly with allowed equivalents (Route 53, ACM & WAF added at production go-live)." }, ar: { t: "ECS / Aurora / Secrets Manager / Route 53 / ACM / WAF / EventBridge", r: "محجوبة خارج قائمة الهاكاثون المسموحة؛ استبدلناها بمكافئات معتمدة (ونضيف Route 53 و ACM و WAF عند الإطلاق الإنتاجي)." } },
+  { en: { t: "Raw EC2 (Rehost)", r: "Leaves OS patching, manual MySQL backups, and custom failover scripts on Khalid." }, ar: { t: "EC2 خام (Rehost)", r: "يترك تحديث النظام والنسخ الاحتياطي لـ MySQL وسكربتات التعافي على عاتق خالد." } },
+  { en: { t: "Code Rewrite (Refactor)", r: "Prohibited by hackathon rules — 0 lines edited in dar-al-oud-store/app.py." }, ar: { t: "إعادة كتابة الكود (Refactor)", r: "ممنوعة بقواعد الهاكاثون — 0 أسطر معدّلة في dar-al-oud-store/app.py." } },
+  { en: { t: "EFS / EBS for Photos", r: "EBS is single-AZ/single-server; EFS risks boot-mount failure during scale-ups and has no simple upload UI." }, ar: { t: "EFS / EBS للصور", r: "EBS محصور بخادم واحد؛ و EFS يعرّض التوسع لفشل الربط ولا يملك واجهة رفع سهلة." } },
+  { en: { t: "Single-AZ RDS / 3-Node Cluster", r: "Single-AZ loses orders on failure; 3-node Cluster needs pricey non-t instances and app.py cannot split reads." }, ar: { t: "Single-AZ RDS / 3-Node Cluster", r: "Single-AZ يفقد الطلبات عند التعطل؛ و 3-Node Cluster مكلف ولا يدعم app.py فصل القراءة." } },
+  { en: { t: "MySQL 8.0", r: "Past standard support — triggers RDS Extended Support hourly fees (we run MySQL 8.4)." }, ar: { t: "MySQL 8.0", r: "تجاوز الدعم القياسي ويفرض رسوم RDS Extended Support بالساعة (نستخدم MySQL 8.4)." } },
+  { en: { t: "AWS DMS", r: "Overkill for a 16 KB DB; still needs a write freeze and forces opening office firewall/VPN ports." }, ar: { t: "AWS DMS", r: "مبالغ فيه لقاعدة حجمها 16 KB، ويظل يتطلب تجميد الكتابة وفتح منافذ firewall/VPN." } },
+  { en: { t: "Middle East (Bahrain)", r: "AWS RDS cross-Region automated backup replication is unsupported from Bahrain, breaking DR." }, ar: { t: "البحرين (me-south-1)", r: "لا تدعم نسخ احتياطيات RDS الآلية عبر المناطق، ما يكسر خطة الـ DR." } },
+  { en: { t: "Cross-Region Read Replica (DR C)", r: "Costs 753 SAR/yr ($16.73/mo) vs $0.63/mo backup DR to save ~2 hours once (offered as optional upgrade)." }, ar: { t: "Cross-Region Read Replica (DR C)", r: "تكلف 753 SAR/yr ($16.73/mo) مقابل $0.63/mo لتوفير ساعتين مرة واحدة (ترقية اختيارية)." } },
+  { en: { t: "t4g.nano (512 MiB)", r: "Live 3-process RAM (465 MiB) exceeds usable nano RAM (~450 MiB) → proven OOM-kill risk." }, ar: { t: "t4g.nano (512 MiB)", r: "استهلاك العمليات الـ 3 حياً (465 MiB) يتجاوز المتاح في nano (~450 MiB) ← خطر OOM-kill." } },
+  { en: { t: "Private EC2 + NAT Gateways", r: "Adds $29–$95/mo net (more than the whole store's AWS bill) for servers holding zero customer data." }, ar: { t: "Private EC2 + NAT Gateways", r: "تضيف $29–$95/mo صافية (أكثر من فاتورة المتجر كلها) لخوادم لا تخزّن أي بيانات عملاء." } },
+  { en: { t: "Bedrock KB (OpenSearch RAG)", r: "Blocked in sandbox and unnecessary for 30 SKUs (~12 KB); documented Phase 2+ growth path." }, ar: { t: "Bedrock KB (OpenSearch RAG)", r: "محجوبة في الـ Sandbox وغير مبررة لـ 30 منتجاً (~12 KB)؛ موثّقة كمسار توسع مستقبلي." } }
+];
+
+let state = { lang: "en", tab: "all", query: "" };
+
+function render() {
+  const L = state.lang;
+  const u = UI[L];
+  document.documentElement.lang = L;
+  document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+
+  document.getElementById("uiEyebrow").textContent = u.eyebrow;
+  document.getElementById("uiTitle").textContent = u.title;
+  document.getElementById("searchInput").placeholder = u.searchPlaceholder;
+  document.getElementById("emptyState").textContent = u.empty;
+
+  // Render category tabs
+  const tabsBar = document.getElementById("tabsBar");
+  const totalCount = QA_ITEMS.length + WHY_NOT_X.length + CHEAT_NUMBERS.length;
+  const tabDefs = [
+    { id: "all", label: u.allTab, count: totalCount },
+    ...CATEGORIES.map(c => ({
+      id: c.id,
+      label: c[L],
+      count: c.id === "whynot" ? WHY_NOT_X.length : (c.id === "numbers" ? CHEAT_NUMBERS.length : QA_ITEMS.filter(q => q.cat === c.id).length)
+    }))
+  ];
+  tabsBar.innerHTML = tabDefs.map(t => `
+    <button class="tab-btn ${state.tab === t.id ? "active" : ""}" data-tab="${t.id}">
+      <span>${t.label}</span>
+      <span class="tab-count">${t.count}</span>
+    </button>
+  `).join("");
+
+  // Render sections with search & tab filtering
+  const qNorm = state.query.trim().toLowerCase();
+  const root = document.getElementById("sectionsRoot");
+  let visibleTotal = 0;
+
+  const htmlParts = CATEGORIES.map(cat => {
+    if (state.tab !== "all" && state.tab !== cat.id) return "";
+
+    if (cat.id === "numbers") {
+      const matched = CHEAT_NUMBERS.filter(c => {
+        if (!qNorm) return true;
+        const hay = (c.en.k + " " + c.en.v + " " + c.en.s + " " + c.ar.k + " " + c.ar.v + " " + c.ar.s).toLowerCase();
+        return hay.includes(qNorm);
+      });
+      if (!matched.length) return "";
+      visibleTotal += matched.length;
+      return `
+        <section class="sec-block">
+          <div class="sec-header">
+            <div class="sec-title-wrap">
+              <span class="sec-dot" style="background:${cat.color}"></span>
+              <h2>${cat[L]}</h2>
+            </div>
+            <span class="sec-sub">${L === "ar" ? cat.subAr : cat.subEn}</span>
+          </div>
+          <div class="cheat-box" style="margin-bottom:0;">
+            <div class="cheat-grid" style="margin-top:0;">
+              ${matched.map(c => `
+                <div class="cheat-item">
+                  <div class="k">${c[L].k}</div>
+                  <div class="v">${c[L].v}</div>
+                  <div class="s">${c[L].s}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    if (cat.id === "whynot") {
+      const matched = WHY_NOT_X.filter(item => {
+        if (!qNorm) return true;
+        const hay = (item.en.t + " " + item.en.r + " " + item.ar.t + " " + item.ar.r).toLowerCase();
+        return hay.includes(qNorm);
+      });
+      if (!matched.length) return "";
+      visibleTotal += matched.length;
+      return `
+        <section class="sec-block">
+          <div class="sec-header">
+            <div class="sec-title-wrap">
+              <span class="sec-dot" style="background:${cat.color}"></span>
+              <h2>${cat[L]}</h2>
+            </div>
+            <span class="sec-sub">${L === "ar" ? cat.subAr : cat.subEn}</span>
+          </div>
+          <div class="wnx-grid">
+            ${matched.map(m => `
+              <article class="wnx-card">
+                <div class="wnx-title">${m[L].t}</div>
+                <div class="wnx-reason">${m[L].r}</div>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    const items = QA_ITEMS.filter(it => it.cat === cat.id).filter(it => {
+      if (!qNorm) return true;
+      const hay = (
+        it.id + " " + it.en.q + " " + it.en.say + " " + it.en.push + " " +
+        it.ar.q + " " + it.ar.say + " " + it.ar.push + " " + cat.en + " " + cat.ar
+      ).toLowerCase();
+      return hay.includes(qNorm);
+    });
+
+    const showMatrix = cat.id === "alerts" && (!qNorm || "sns email alert notification who receives khalid abu khalid budgets alarm orders adviser ops critical تنبيه إيميل خالد".includes(qNorm) || items.length > 0);
+    if (!items.length && !showMatrix) return "";
+    visibleTotal += items.length + (showMatrix && !items.length ? 1 : 0);
+
+    const matrixHtml = showMatrix ? `
+      <div class="matrix-card">
+        <h3>${u.matrixTitle}</h3>
+        <table class="m-table">
+          <thead><tr>${u.matrixCols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${WHO_MATRIX.map(r => `
+              <tr>
+                <td><strong>${r[L].ch}</strong></td>
+                <td><span class="who-pill ${r[L].whoCls}">${r[L].who}</span></td>
+                <td>${r[L].trig}</td>
+                <td>${r[L].why}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : "";
+
+    return `
+      <section class="sec-block">
+        <div class="sec-header">
+          <div class="sec-title-wrap">
+            <span class="sec-dot" style="background:${cat.color}"></span>
+            <h2>${cat[L]}</h2>
+          </div>
+          <span class="sec-sub">${L === "ar" ? cat.subAr : cat.subEn}</span>
+        </div>
+        ${matrixHtml}
+        <div class="qa-grid">
+          ${items.map(it => `
+            <article class="qa-card" data-cat="${it.cat}">
+              <div class="qa-top">
+                <h3 class="qa-q">${it[L].q}</h3>
+                <span class="q-badge">${it.id} · ${it.ref}</span>
+              </div>
+              <div class="say-box">
+                <div class="say-label">${u.sayLabel}</div>
+                <div>${it[L].say}</div>
+              </div>
+              <div class="push-box">
+                <span class="push-label">${u.pushLabel}</span>${it[L].push}
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  });
+
+  root.innerHTML = htmlParts.join("");
+  document.getElementById("emptyState").classList.toggle("show", visibleTotal === 0);
+
+  // Bind tab clicks
+  tabsBar.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.tab = btn.dataset.tab;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+// Language buttons
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.lang = btn.dataset.lang;
+    render();
+  });
+});
+
+// Search input
+const searchInput = document.getElementById("searchInput");
+const searchClear = document.getElementById("searchClear");
+searchInput.addEventListener("input", () => {
+  state.query = searchInput.value;
+  searchClear.classList.toggle("show", state.query.length > 0);
+  render();
+});
+searchClear.addEventListener("click", () => {
+  searchInput.value = "";
+  state.query = "";
+  searchClear.classList.remove("show");
+  render();
+  searchInput.focus();
+});
+
+render();
+</script>
+</body>
+</html>

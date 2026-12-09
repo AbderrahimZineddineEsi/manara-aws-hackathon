@@ -21,8 +21,9 @@ Cloud migration design, pricing analysis, GenAI tooling, and live AWS deployment
 | **Architecture Decision Record + 16 Live Evidences (8-Page PDF / MD)** | [decision-record.pdf](deliverables/phase-2/decision-record.pdf) · [decision-record.html](deliverables/phase-2/decision-record.html) · [decision-record.md](docs/decision-record.md) |
 | **Live Verification & Scenarios Dossier (6-Page PDF / HTML / MD)** | [live-verification-and-scenarios.pdf](deliverables/phase-2/live-verification-and-scenarios.pdf) · [live-verification-and-scenarios.html](deliverables/phase-2/live-verification-and-scenarios.html) · [live-verification-and-scenarios.md](deliverables/phase-2/live-verification-and-scenarios.md) |
 | **Architecture Diagram (PNG / PDF / Draw.io)** | [architecture.png](deliverables/phase-2/architecture.png) · [architecture.pdf](deliverables/phase-2/architecture.pdf) · [architecture.drawio](docs/architecture.drawio) |
-| **6-Minute Live Demo & Q&A Scripts (EN / AR)** | [demo-script-6min.md](deliverables/phase-2/demo-script-6min.md) · [demo-script-6min-ar.md](deliverables/phase-2/demo-script-6min-ar.md) |
-| **Jury Q&A Flashcards (EN / AR)** | [jury-qa.md](docs/jury-qa.md) · [jury-qa-ar.md](docs/jury-qa-ar.md) |
+| **Stage Pitch Pack (`pitch/` — quick access for presenters)** | [pitch/](pitch/) (`v2` deck, calibrated 4:15–4:45 Arabic script, and bilingual interactive Q&A HTML) |
+| **4-Minute Calibrated Arabic Script (`Deck v2`)** | [demo-script-4min-v2-ar.md](deliverables/phase-2/demo-script-4min-v2-ar.md) *(earlier 6-min drafts kept at [demo-script-6min.md](deliverables/phase-2/demo-script-6min.md) · [demo-script-6min-ar.md](deliverables/phase-2/demo-script-6min-ar.md))* |
+| **Interactive Bilingual Jury Q&A Catalog (HTML — EN / AR)** | [jury-qa-catalog.html](deliverables/phase-2/jury-qa-catalog.html) *(original Markdown Q&As kept at [jury-qa.md](docs/jury-qa.md) · [jury-qa-ar.md](docs/jury-qa-ar.md))* |
 | **DR, Cutover & Cleanup Runbook** | [dr-runbook.md](docs/dr-runbook.md) |
 
 ---
