@@ -73,4 +73,8 @@ Additional backup storage cost (monthly): 0.52 USD
 
 data transfer : 
 outbound showing only in the attached screenshot ( write them here later )
+Note: UAE -> Frankfurt outbound transfer (1 GB/month) is $0.085/month in My Estimate(2).csv (DR B total = $0.63/month).
+
+UAE AWS Pricing Calculator share link (verified from Stage 1 artifact):
+https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35
 

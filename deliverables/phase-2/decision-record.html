@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dar Al-Oud, Always Open — Architecture Decision Record</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 12mm 11mm 14mm 11mm;
+    }
+    :root {
+      --navy-dark: #0F243E;
+      --navy: #1B365D;
+      --gold: #C9972C;
+      --gold-soft: #F9F4E8;
+      --text-dark: #1A2332;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --row-alt: #F7F9FC;
+      --border: #DDE5EE;
+      --badge-bg: #EEF3FA;
+      --badge-border: #C5D3E6;
+      --link: #1D4ED8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 24px 28px 36px;
+      font-family: "Inter", "Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-body);
+      background: #F1F5F9;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(15, 36, 62, 0.08);
+      overflow: hidden;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #FFFFFF;
+      padding: 24px 30px 20px;
+      border-top: 4px solid var(--gold);
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #E5C16C;
+      margin-bottom: 5px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+    .hero-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: #CBD5E1;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(229, 193, 108, 0.35);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      color: #F8FAFC;
+    }
+    .meta-pill strong {
+      color: #E5C16C;
+      font-weight: 600;
+    }
+    .meta-pill a {
+      color: #FFFFFF;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+    .content {
+      padding: 20px 28px 26px;
+    }
+    .intro-card {
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 12.2px;
+      color: var(--text-dark);
+      line-height: 1.52;
+    }
+    table.adr-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+    table.adr-table thead {
+      display: table-header-group;
+    }
+    table.adr-table thead th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 11px;
+      font-size: 11.8px;
+      letter-spacing: 0.02em;
+      border-bottom: 2.5px solid var(--gold);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    table.adr-table thead th:last-child {
+      border-right: none;
+    }
+    table.adr-table tbody tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+    }
+    table.adr-table tbody tr:nth-child(even) {
+      background: var(--row-alt);
+    }
+    table.adr-table tbody td {
+      padding: 9px 11px;
+      vertical-align: top;
+      border-right: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+    table.adr-table tbody td:last-child {
+      border-right: none;
+    }
+    .col-need {
+      width: 17%;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+    .col-service {
+      width: 18%;
+    }
+    .col-why {
+      width: 39%;
+    }
+    .col-alt {
+      width: 26%;
+    }
+    .svc-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--navy-dark);
+      border: 1px solid var(--badge-border);
+      border-left: 3px solid var(--navy);
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-weight: 700;
+      font-size: 11.5px;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .svc-detail {
+      font-size: 11.2px;
+      color: var(--text-muted);
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+    code {
+      font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+      font-size: 0.88em;
+      background: #EEF2F7;
+      color: var(--navy);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    strong {
+      color: var(--navy-dark);
+      font-weight: 600;
+    }
+    a.url-link {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-word;
+    }
+    .doc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .doc-footer strong {
+      color: var(--navy);
+    }
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+      }
+      .page-wrap {
+        box-shadow: none;
+        border-radius: 0;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-eyebrow">Phase 2 Deliverable · AWS Architecture &amp; Trade-Offs</div>
+          <h1>Dar Al-Oud, Always Open — Architecture Decision Record</h1>
+          <p class="hero-subtitle">Team SAM · Manara Cloud Computing Hackathon (Al-Madinah) · Production Target: Middle East (UAE) + Frankfurt DR</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-pill"><strong>Live Store (Sandbox):</strong> <a href="https://d3tpjv12mjgmtd.cloudfront.net" target="_blank" rel="noopener">https://d3tpjv12mjgmtd.cloudfront.net</a></div>
+        <div class="meta-pill"><strong>UAE Pricing Calculator:</strong> <a href="https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35" target="_blank" rel="noopener">https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35</a></div>
+        <div class="meta-pill"><strong>12-Month All-In Est.:</strong> 4,763–5,363 SAR/yr (~$106–$119/mo)</div>
+      </div>
+    </header>
+    <main class="content">
+      <div class="intro-card">
+        One row per AWS service we use: the need it meets, why we chose it, and the alternative we rejected. Numbers are USD per month for the production Middle East (UAE) Region (<code>me-central-1</code>) + Frankfurt (<code>eu-central-1</code>) DR unless marked (<code>4,763–5,363 SAR/yr</code> total including DR and ops time, ~<code>$106–$119/mo</code> average; UAE Pricing Calculator estimate: <a href="https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35" class="url-link" target="_blank" rel="noopener">https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35</a>); section numbers in brackets refer to <code>docs/decisions.md</code>. The Phase 2 live build ran in sandbox <code>us-east-1</code> (<a href="https://d3tpjv12mjgmtd.cloudfront.net" class="url-link" target="_blank" rel="noopener">https://d3tpjv12mjgmtd.cloudfront.net</a>, account <code>7243-2388-1138</code>) using documented fallbacks (<code>t3.micro</code>, <code>db.t3.micro</code>, <code>us.amazon.nova-pro-v1:0</code>) due to sandbox limits (<code>us-east-1</code> only, <code>t3.micro</code>/<code>db.t3.micro</code> only, OpenSearch blocked, IAM users blocked, <code>$50</code> cap / <code>$40</code> freeze).
+      </div>
+      <table class="adr-table">
+        <thead>
+          <tr>
+            <th class="col-need">Need</th>
+            <th class="col-service">Service chosen</th>
+            <th class="col-why">Why</th>
+            <th class="col-alt">Alternative rejected, and why</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td class="col-need">Run the Flask store without hand-building servers, with safe updates</td>
+          <td class="col-service"><div class="svc-badge">AWS Elastic Beanstalk</div></td>
+          <td class="col-why">Rolling deploys and one-click rollback are built in, and one page shows health, logs and deploys for a small team. (§1)</td>
+          <td class="col-alt">EC2 + Auto Scaling built by hand: one mistake in the startup script means new servers boot but serve nothing, exactly when scaling starts.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Servers that run the store</td>
+          <td class="col-service"><div class="svc-badge">Amazon EC2, <code>t4g.micro</code></div><div class="svc-detail">(sandbox: <code>t3.micro</code>)</div></td>
+          <td class="col-why">Local baseline ~104 MB app RAM and ~2 ms CPU/request (peak ~40× below baseline). Live sandbox <code>t3.micro</code> (<code>free -m</code>, AL2023 Python 3.12, 5 Gunicorn workers) measured <strong><code>394 MiB</code> used / <code>916 MiB</code> total</strong> (<code>373 MiB</code> available, <code>0</code> swap), with exact 19-package lockfile in <code>deploy/requirements.txt</code>. EC2 plus disks is <code>$16.44/mo</code> for 2 servers (UAE). (§10, §13, §18, §27.6, §27.8)</td>
+          <td class="col-alt"><code>t3.micro</code> in production: ~18% dearer (US East price), used as the documented sandbox fallback. <code>t4g.nano</code> (<code>512 MiB</code>, ~450 MiB usable): empirically ruled out by the <code>394 MiB</code> live measurement once <code>notifier.py</code> and <code>adviser.py</code> also run. Bigger sizes double always-on cost needlessly.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Add servers when busy, remove them after, replace dead ones</td>
+          <td class="col-service"><div class="svc-badge">EC2 Auto Scaling</div><div class="svc-detail">(run by Beanstalk)</div></td>
+          <td class="col-why">Minimum 2 servers in 2 zones survive one failure; maximum 5 gives ~5× estimated peak and caps the bill. Scale up above 40% CPU for 5 min, down below 20%. Verified live: stop-a-server Run 2 replaced the terminated EC2 in <strong><code>76 s</code> (<code>1 min 16 s</code>)</strong> with 0 lost orders; load test (<code>deploy/load_test.py</code>) scaled <strong><code>2 → 3 → 2</code></strong> automatically. (§8, §15, §27.5, §32)</td>
+          <td class="col-alt">A scheduled Ramadan increase: the 2 servers already exceed the estimated peak, and dates move every year, so a forgotten update fails silently. A minimum of 3 adds ~50% to always-on app cost.</td>
+        </tr>
+        <tr>
+          <td class="col-need">One public entry that spreads requests and skips dead servers</td>
+          <td class="col-service"><div class="svc-badge">Elastic Load Balancing</div><div class="svc-detail">(Application Load Balancer)</div></td>
+          <td class="col-why">Checks <code>/health</code> every <code>10 s</code> (2 failures) and stops routing to dead servers — verified live at <strong><code>19 s</code> ALB drain</strong> (Run 2; <code>31 s</code> Run 1) while the surviving server stayed <code>HTTP 200</code> (<code>0.24–0.36 s</code>). Accepts only CloudFront (managed prefix list of 55/60 rules + <code>X-Origin-Verify</code> secret header). <code>$20.63/mo</code> (UAE). (§4, §17, §20, §32)</td>
+          <td class="col-alt">A health check that also tests the database: a 1–2 minute database failover would make every server look dead and get them all replaced, turning a short pause into a long outage.</td>
+        </tr>
+        <tr>
+          <td class="col-need">HTTPS and fast pages and photos for customers abroad</td>
+          <td class="col-service"><div class="svc-badge">Amazon CloudFront</div><div class="svc-detail">(<code>E12CBJC0IFDDSY</code>)</div></td>
+          <td class="col-why">Provides HTTPS with Amazon&#x27;s built-in certificate (<a href="https://d3tpjv12mjgmtd.cloudfront.net" class="url-link" target="_blank" rel="noopener">https://d3tpjv12mjgmtd.cloudfront.net</a>) and caches photos for 1 year (<code>dar-al-oud-photos-1yr</code>) near customers in Egypt, Turkey, and Indonesia; pages use <code>CachingDisabled</code> + <code>AllViewer</code>. Verified Google PageSpeed Insights: <strong>Desktop <code>100/100</code> (<code>LCP 0.3 s</code>, FCP <code>0.2 s</code>)</strong>, <strong>Mobile throttled 4G <code>100/100</code> (<code>LCP 1.3 s</code>, FCP <code>0.9 s</code>)</strong>, Best Practices <code>100/100</code>. <code>~$1.45/mo</code>, likely <code>$0</code> inside free allowance. (§2, §4, §26, §32)</td>
+          <td class="col-alt">The load balancer alone: its Amazon address cannot get a trusted certificate, so customers would see a browser security warning.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Keep product photos safe, off the servers</td>
+          <td class="col-service"><div class="svc-badge">Amazon S3</div></td>
+          <td class="col-why">Servers never touch photos, so a photo problem cannot stop orders, and Khalid adds photos by uploading in the console. Bucket stays private (Block Public Access ON, CloudFront OAC only) with <code>Cache-Control: max-age=3600</code>. <code>~$0.03/mo</code>. (§2)</td>
+          <td class="col-alt">EFS shared drive: every new server must mount it, and a failed mount shows broken images while the health check still passes, most likely during a Ramadan scale-up.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Photos replaced under the same name show up quickly</td>
+          <td class="col-service"><div class="svc-badge">AWS Lambda</div><div class="svc-detail">(<code>dar-al-oud-cloudfront-invalidate</code>)</div></td>
+          <td class="col-why">Verified live: an S3 <code>images/</code> upload automatically creates a CloudFront invalidation within <strong>~5 s</strong>, with error alarm <code>dar-al-oud-photo-lambda-errors</code> active. Khalid has no step to forget, so the 1-year edge cache is safe at ~$0 cost. (§22, §32)</td>
+          <td class="col-alt">Manual cache clearing with a long cache: a forgotten step leaves the old photo up to a year. A 1-hour edge cache avoids that but slows photos abroad.</td>
+        </tr>
+        <tr>
+          <td class="col-need">A database that survives a data-centre failure and loses no confirmed order</td>
+          <td class="col-service"><div class="svc-badge">Amazon RDS for MySQL</div><div class="svc-detail"><code>db.t4g.micro</code> Multi-AZ (sandbox: <code>db.t3.micro</code>, MySQL 8.4)</div></td>
+          <td class="col-why">Synchronous standby in another zone takes over automatically, so nobody must act at 2 AM. Automated backups kept 35 days; encryption at rest enabled; Database Insights Standard (free). <code>$33.84/mo</code> with storage (UAE). (§7, §21, §27.8)</td>
+          <td class="col-alt">Single zone with restore from backup: needs a person and time, so a night-time failure in Ramadan waits for Khalid and loses orders since the last restore point. A 3-instance Multi-AZ cluster pays every hour for a rare double failure and is blocked in sandbox.</td>
+        </tr>
+        <tr>
+          <td class="col-need">A private network where only the store can reach the database</td>
+          <td class="col-service"><div class="svc-badge">Amazon VPC</div><div class="svc-detail">public and private subnets, security groups</div></td>
+          <td class="col-why">The database sits in private subnets, reachable only from the app servers on port 3306, and no server accepts SSH. Public app servers avoid the NAT gateway cost. (§16, §17, §26)</td>
+          <td class="col-alt">Private app servers with a NAT gateway: $29.43 a month more with one (a single point of failure for starting servers) or $95.13 with three (US East prices).</td>
+        </tr>
+        <tr>
+          <td class="col-need">A disk for each server</td>
+          <td class="col-service"><div class="svc-badge">Amazon EBS</div><div class="svc-detail">(gp3, 8 GB per server)</div></td>
+          <td class="col-why">The disk holds only the system and the app code, no data, so a replaced server loses nothing. $1.55 a month for both disks (UAE). (§2, §27.8)</td>
+          <td class="col-alt">Keeping photos on EBS: a disk is tied to one server in one zone, so photos would be lost or split across servers.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Keep passwords and keys out of code and screens</td>
+          <td class="col-service"><div class="svc-badge">Systems Manager Parameter Store</div><div class="svc-detail">(SecureString)</div></td>
+          <td class="col-why">Holds the database passwords (store and order notifier), secret key, admin password and the CloudFront header. They do not appear on the Beanstalk settings page, saved configs or git, and the server role reads only these parameters. (§19)</td>
+          <td class="col-alt">Plain Beanstalk environment properties: the password sits readable in the page Khalid uses and travels with saved configs.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Emergency access to a server without opening SSH</td>
+          <td class="col-service"><div class="svc-badge">Systems Manager Session Manager</div></td>
+          <td class="col-why">Keyless, logged by IAM, and used for the one-off database load and rare checks. No port 22 and no key files for Khalid to lose. (§11, §17)</td>
+          <td class="col-alt">SSH or a bastion host: breaks the rule that no server is open to remote login and needs key management.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Give each part only the access it needs</td>
+          <td class="col-service"><div class="svc-badge">AWS IAM (roles only; IAM users blocked)</div></td>
+          <td class="col-why">Server role (<code>dar-al-oud-eb-ec2-role</code>) reads only 5 app parameters (not <code>cloudfront-secret</code>), publishes only to 3 app SNS topics, and invokes only <code>us.amazon.nova-pro-v1:0</code> + Guardrail <code>jn74ox9yyf20</code> across 3 US Regions (zero <code>*</code> Region wildcards); Lambda role clears only distribution <code>E12CBJC0IFDDSY</code>; Beanstalk uses its own service role. (§11, §19, §22, §28, §31)</td>
+          <td class="col-alt">IAM users or SSH key files for Khalid: static keys can be leaked, lost, or forgotten, and IAM users are blocked in sandbox. IAM-controlled roles and Session Manager need none.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Know when the store is down or failing</td>
+          <td class="col-service"><div class="svc-badge">Amazon CloudWatch</div><div class="svc-detail">(alarms and logs)</div></td>
+          <td class="col-why">Alarms for zero healthy servers, 5xx errors, RDS failover events, Lambda errors (<code>dar-al-oud-photo-lambda-errors</code>), and <code>&gt; 2</code> servers for 15 min. A CloudFront <code>5xxErrorRate ≥ 75%</code> alarm (2 × 5 min) in N. Virginia emails Khalid and Abu Khalid when most customers get errors for 10 min (DB down, bad update, or UAE Region down). <code>$1.23/mo</code> (UAE). (§20, §24, §27.4, §29)</td>
+          <td class="col-alt">Beanstalk email notifications for the server count: AWS states scaling events do not trigger them.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Email the right person for each problem</td>
+          <td class="col-service"><div class="svc-badge">Amazon SNS</div></td>
+          <td class="col-why">Store down and spending alerts go to Khalid and Abu Khalid (<code>dar-al-oud-critical</code>); technical alerts go to Khalid only (<code>dar-al-oud-ops</code>); new orders go to Abu Khalid (<code>dar-al-oud-orders</code>); weekly AI advice goes to both (<code>dar-al-oud-adviser</code>). <code>~$0.01/mo</code>. (§24, §28, §30)</td>
+          <td class="col-alt">Everything to both: Abu Khalid would get noisy technical alerts including deploy blips. Everything to Khalid only: nobody else hears of an outage if he is away.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Email Abu Khalid for every new order</td>
+          <td class="col-service"><div class="svc-badge">Order notifier</div><div class="svc-detail">(<code>deploy/notifier.py</code> on <code>Procfile</code>) + Amazon SNS</div></td>
+          <td class="col-why">Verified live: emails each new order (items, customer, total) to <code>dar-al-oud-orders</code> within <strong>60 s</strong> with zero duplicates (<code>notified_orders</code> PK) and zero past-order spam (orders 1–60 pre-seeded). <code>$0</code> extra; hourly/daily summary is a setting. (§28, §32)</td>
+          <td class="col-alt">Remembering only the last order number sent: an order committing after a later one is skipped forever. Log-triggered Lambda: <code>stderr</code> is not streamed by default; timed Lambda requires EventBridge (blocked).</td>
+        </tr>
+        <tr>
+          <td class="col-need">Weekly sales advice for Abu Khalid (GenAI bonus)</td>
+          <td class="col-service"><div class="svc-badge">Amazon Bedrock</div><div class="svc-detail">(Prod UAE: Claude Opus 5.5, Nova Pro in-Region Plan B; Sandbox: <code>us.amazon.nova-pro-v1:0</code>) + Bedrock Guardrails (<code>v3</code>), via <code>deploy/adviser.py</code> + SNS</div></td>
+          <td class="col-why">Verified live (<code>v3.1</code>): switched cleanly to Plan B <code>us.amazon.nova-pro-v1:0</code> (first-party AWS model, zero Marketplace form, 3 US Regions) when Anthropic models required a sandbox use-case form; enforces JSON schema via prompt + fence extraction + strict Python validator &amp; retry (so 100% of output passes Guardrail <code>v3</code>). Delivered a real 5-action Arabic weekly email on starter data (<code>2026-10-10</code> to <code>2026-10-16</code>) with zero PII (<code>adviser_orders</code> view). <code>$0</code> extra infra, <code>~SAR 25/yr</code>. (§30, §32)</td>
+          <td class="col-alt">A Lambda on a weekly timer: needs EventBridge (blocked) and inside the VPC cannot reach Bedrock without paid VPC endpoints. Letting AI modify store prices/stock directly: unsafe without owner sign-off.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Product descriptions in 7 customer languages (Stretch #5)</td>
+          <td class="col-service"><div class="svc-badge">Amazon Bedrock</div><div class="svc-detail">(<code>us.amazon.nova-pro-v1:0</code>) + Bedrock Guardrails (<code>dar-al-oud-guardrail</code>, <code>jn74ox9yyf20</code>, <strong><code>v3</code></strong>), via on-demand CLI (<code>deploy/translate_products.py</code>) over Session Manager</div></td>
+          <td class="col-why">Verified live: empirically tuned Guardrail <code>v1 → v3</code> across all 30 real products (removed PII <code>Name</code> and <code>ReligiousRewardClaims</code> after Arabic false positives on <code>OUD-002</code> and <code>PRF-001</code>, keeping Harmful Content, Prompt Attack High, Profanity, <code>MedicalHealthClaims</code>, <code>FakeUrgencyOrAutoChanges</code>, and PII <code>Email</code>/<code>Phone</code>/<code>Address</code>; verified <code>GUARDRAIL_INTERVENED</code>). <code>--preview</code> human review + <code>--apply</code> published <strong>210 descriptions</strong> (<code>30 × 7</code> langs, <code>0</code> placeholders); all <strong>8 languages</strong> verified on <code>/product/16</code> with zero edits to <code>app.py</code> and <code>0 MB</code> idle RAM. (§31, §32)</td>
+          <td class="col-alt">Always-on <code>Procfile</code> polling worker (auto-publishes without human sign-off and wastes ~40 MB idle RAM per server); S3-triggered VPC Lambda (needs paid Bedrock VPC endpoints and races SQL inserts); Bedrock Knowledge Base (OpenSearch Serverless is unnecessary for 30 products and blocked in sandbox).</td>
+        </tr>
+        <tr>
+          <td class="col-need">Warn before the bill grows</td>
+          <td class="col-service"><div class="svc-badge">AWS Budgets</div></td>
+          <td class="col-why">Production UAE alerts against a <code>$129</code> ceiling (Frankfurt DR included): forecast or actual &gt; <strong><code>$105</code></strong> (~80% of ceiling; normal <code>$92.51</code> incl. DR + 1 extra server) and actual &gt; <strong><code>$129</code></strong> (100%, above <code>$128.12</code> DR-included 5-server worst case). Sandbox uses a <code>$30</code> monthly budget (Actual alerts at 20%/50%/80%/100%) inside the <code>$40</code> freeze / <code>$50</code> cap. Alerts without actions are free. (§8, §27.4, §27.8)</td>
+          <td class="col-alt">Using AWS Budgets to spot a third server: that costs ~$0.34/day and budget data updates only 3 times/day, so CloudWatch alarm <code>dar-al-oud-scaling-above-2</code> handles it in 15 min instead.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Survive a whole-Region failure, cheaply</td>
+          <td class="col-service"><div class="svc-badge">Second Region (Frankfurt, <code>eu-central-1</code>)</div><div class="svc-detail">S3 Cross-Region Replication and replicated RDS backups</div></td>
+          <td class="col-why">Photos and backups are copied there, and free parts (VPC, security groups, Parameter Store secrets, Beanstalk app version) are built in advance. Khalid rebuilds from a written guide within 4 hours. <code>$0.63/mo</code> (<code>SAR 28/yr</code>). (§9, §27.3, §27.8)</td>
+          <td class="col-alt">A running database copy in Frankfurt: <code>$16.73/mo</code> (<code>SAR 753/yr</code>) to save up to ~2 hours in a rare event that costs ~SAR 750 once.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Where to run the store &amp; PDPL compliance</td>
+          <td class="col-service"><div class="svc-badge">Middle East (UAE) Region</div><div class="svc-detail"><code>me-central-1</code> (migrate to AWS Saudi Arabia Region once GA)</div></td>
+          <td class="col-why">Closer than US East to Saudi Arabia, Egypt, Turkey, and Indonesia, and supports RDS backup replication to Frankfurt (<code>+$12.61/mo</code> vs US East). <strong>AWS Saudi Arabia Region</strong> (3 AZs, <code>$5.3B</code>, planned <code>me-central-2</code>) has a scheduled launch window announced for December 2026 but is not yet GA as of 8 Dec 2026. <strong>Saudi PDPL Article 29:</strong> AI layer transfers zero PII (<code>adviser_orders</code> view + catalog only; Bedrock no-training); transactional &amp; Frankfurt DR layer complies via <strong>unmodified SDAIA C2P SCCs</strong> (AWS DPA) + documented <strong>Transfer Risk Assessment (TRA)</strong> + Arabic/English checkout privacy notice until migration to the Saudi Region. (§27.1, §31)</td>
+          <td class="col-alt">Bahrain: <code>$0.63/mo</code> cheaper, but RDS backup replication is not supported from Bahrain, breaking DR. AWS Saudi Region now: not yet generally available.</td>
+        </tr>
+        <tr>
+          <td class="col-need">Choose how to pay for the always-on servers and database</td>
+          <td class="col-service"><div class="svc-badge">AWS Pricing Calculator</div><div class="svc-detail">On-Demand first, then a 1-year plan</div></td>
+          <td class="col-why">Production 12-month total including Frankfurt DR (<code>$0.63/mo</code>) and Khalid&#x27;s time (<code>SAR 600–1,200</code>) is <strong><code>4,763–5,363 SAR/yr</code></strong> (~<code>$106–$119/mo</code> average all-in; AWS bill <code>$92.51/mo</code> = <code>SAR 4,163/yr</code>). One to three months On-Demand through Ramadan cost at most <code>SAR 117</code> before committing. Live <code>free -m</code> (<code>394 MiB</code> / <code>916 MiB</code>) confirms <code>t4g.micro</code> as the right floor over <code>t4g.nano</code>. Shareable UAE estimate: <a href="https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35" class="url-link" target="_blank" rel="noopener">https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35</a>. (§5, §27.2, §27.6, §27.8)</td>
+          <td class="col-alt">Committing on day one: ties <code>~$387/yr</code> (<code>SAR 1,452</code>) to a size before real Ramadan traffic is measured.</td>
+        </tr>
+        </tbody>
+      </table>
+      <footer class="doc-footer">
+        <div><strong>Team SAM</strong> · Dar Al-Oud, Always Open — Architecture Decision Record (22 AWS Decisions)</div>
+        <div>Manara Cloud Computing Hackathon (Al-Madinah) · December 2026</div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

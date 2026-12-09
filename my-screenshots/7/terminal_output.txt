@@ -1,0 +1,29 @@
+~/Documents/work/Competitions/manara_hackathon main*
+❯ python3 deploy/load_test.py --url https://d3tpjv12mjgmtd.cloudfront.net --workers 80 --seconds 480
+Load testing https://d3tpjv12mjgmtd.cloudfront.net with 80 workers for 480s (Ctrl+C to stop)...
+[  15s] ok=  2720  err=   0  rate= 180.6 req/s  avg=  436 ms
+[  30s] ok=  5457  err=   0  rate= 181.5 req/s  avg=  437 ms
+[  45s] ok=  7923  err=   0  rate= 175.8 req/s  avg=  452 ms
+[  60s] ok= 10742  err=   0  rate= 178.8 req/s  avg=  445 ms
+[  75s] ok= 13579  err=   0  rate= 180.9 req/s  avg=  441 ms
+[  90s] ok= 16346  err=   0  rate= 181.5 req/s  avg=  440 ms
+[ 105s] ok= 18783  err=   0  rate= 178.8 req/s  avg=  446 ms
+[ 120s] ok= 21607  err=   0  rate= 180.0 req/s  avg=  444 ms
+[ 135s] ok= 24455  err=   0  rate= 181.1 req/s  avg=  441 ms
+[ 150s] ok= 27309  err=   0  rate= 182.0 req/s  avg=  439 ms
+[ 165s] ok= 29984  err=   0  rate= 181.6 req/s  avg=  440 ms
+[ 180s] ok= 32803  err=   0  rate= 182.2 req/s  avg=  439 ms
+[ 195s] ok= 35635  err=   0  rate= 182.7 req/s  avg=  437 ms
+[ 210s] ok= 38426  err=   0  rate= 182.9 req/s  avg=  437 ms
+[ 225s] ok= 40970  err=   0  rate= 182.0 req/s  avg=  439 ms
+[ 240s] ok= 43813  err=   0  rate= 182.5 req/s  avg=  438 ms
+[ 255s] ok= 46779  err=   0  rate= 183.4 req/s  avg=  436 ms
+[ 270s] ok= 49992  err=   0  rate= 185.1 req/s  avg=  432 ms
+^C
+Stopping load test...
+Done in 285.5s: ok=53137, err=0, avg_rate=186.1 req/s
+
+~/Documents/work/Competitions/manara_hackathon main* 4m 45s
+❯
+
+
