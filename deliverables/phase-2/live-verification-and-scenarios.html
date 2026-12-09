@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dar Al-Oud, Always Open — Live Verification &amp; Scenario Playback</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 8.5mm 9.5mm 9.5mm 9.5mm;
+    }
+    :root {
+      --navy-dark: #0F243E;
+      --navy: #1B365D;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --teal-border: #A7F3D0;
+      --gold: #C9972C;
+      --gold-soft: #FDF8EC;
+      --gold-border: #F3D999;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --text-dark: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --border: #DCE4EE;
+      --row-alt: #F8FAFC;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 18px 22px 28px;
+      font-family: "Inter", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-body);
+      background: #EEF2F6;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+    .doc {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(15, 36, 62, 0.08);
+      overflow: hidden;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #FFFFFF;
+      padding: 16px 24px 13px;
+      border-top: 4px solid var(--gold);
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #E5C16C;
+      margin-bottom: 4px;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 11.6px;
+      color: #CBD5E1;
+    }
+    .hero-badge {
+      flex-shrink: 0;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      border-radius: 8px;
+      padding: 7px 13px;
+      text-align: right;
+    }
+    .hero-badge .big { font-size: 17px; font-weight: 800; color: #A7F3D0; line-height: 1.1; }
+    .hero-badge .sm { font-size: 9.8px; color: #E2E8F0; margin-top: 2px; }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(229, 193, 108, 0.35);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 10.3px;
+      color: #F8FAFC;
+    }
+    .meta-pill strong { color: #E5C16C; }
+    .meta-pill a { color: #FFFFFF; text-decoration: underline; }
+    .hero code { background: rgba(255, 255, 255, 0.14); color: #FDE68A; }
+
+    .section {
+      padding: 12px 22px 14px;
+    }
+    .section.page-break {
+      break-before: page;
+      page-break-before: always;
+      padding-top: 6px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+    .sid {
+      background: var(--navy);
+      color: #FDE68A;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .pass-pill {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--teal);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Overview Table */
+    table.ov-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.2px;
+      line-height: 1.32;
+      border: 1px solid var(--border);
+    }
+    table.ov-table thead th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--gold);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    table.ov-table tbody tr { border-bottom: 1px solid var(--border); break-inside: avoid; }
+    table.ov-table tbody tr:nth-child(even) { background: var(--row-alt); }
+    table.ov-table tbody td {
+      padding: 5.5px 8px;
+      vertical-align: middle;
+      border-right: 1px solid var(--border);
+    }
+    table.ov-table tbody td:last-child { border-right: none; text-align: center; }
+    .jump-btn {
+      display: inline-block;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 9.8px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .jump-btn:hover { background: var(--teal); }
+    .req-tag {
+      display: inline-block;
+      background: #EEF3FA;
+      border: 1px solid #C5D3E6;
+      color: var(--navy);
+      font-size: 9.4px;
+      font-weight: 600;
+      padding: 1px 5.5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Scenario blocks */
+    .sc-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .sc-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sc-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .sc-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      break-inside: avoid;
+    }
+    .sc-card h3 {
+      margin: 0 0 4px;
+      font-size: 11.4px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .sc-img {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      padding: 4px;
+      height: 185px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .sc-img.tall { height: 225px; }
+    .sc-img.compact { height: 155px; }
+    .sc-img img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 3px;
+    }
+    .sc-text {
+      margin: 0;
+      font-size: 10.2px;
+      color: var(--text-body);
+      line-height: 1.38;
+    }
+    .sc-list {
+      margin: 4px 0 0;
+      padding-left: 16px;
+      font-size: 10.2px;
+      line-height: 1.4;
+    }
+    .sc-list li { margin-bottom: 2.5px; }
+
+    /* Compact timeline table */
+    table.tl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.6px;
+      line-height: 1.3;
+      border: 1px solid var(--border);
+    }
+    table.tl-table th {
+      background: #EEF3FA;
+      color: var(--navy-dark);
+      text-align: left;
+      padding: 4.5px 6px;
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--navy);
+    }
+    table.tl-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.tl-table tr.hl { background: var(--teal-soft); }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .kpi {
+      background: var(--row-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 6px;
+      padding: 6px 9px;
+    }
+    .kpi .v { font-size: 15px; font-weight: 800; color: var(--navy-dark); line-height: 1.1; }
+    .kpi .l { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
+    code {
+      font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+      font-size: 0.88em;
+      background: #EEF2F7;
+      color: var(--navy);
+      padding: 1px 3.5px;
+      border-radius: 3px;
+    }
+    .back-top {
+      font-size: 9.8px;
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .doc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 22px 10px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .doc { box-shadow: none; border-radius: 0; max-width: none; }
+      .section { padding: 8px 6px 6px; }
+      .back-top { display: none; }
+      .doc-footer { padding: 6px 6px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc" id="top">
+    <!-- ==================== PAGE 1: OVERVIEW & QUICK-JUMP DIRECTORY ==================== -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Phase 2 Live Verification Dossier · Team SAM · December 7–9, 2026</div>
+          <h1>Dar Al-Oud, Always Open — Live Verification &amp; Scenario Playback</h1>
+          <p class="hero-sub">10 documented live AWS test suites with exact timestamps, telemetry, and tightly cropped red-annotated proofs. Zero personal emails, secrets, or SSO usernames.</p>
+        </div>
+        <div class="hero-badge">
+          <div class="big">10 / 10 Passed</div>
+          <div class="sm">All Must-Haves, Should-Haves<br>&amp; Stretch Goals Verified Live</div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-pill"><strong>Live Storefront:</strong> <a href="https://d3tpjv12mjgmtd.cloudfront.net" target="_blank" rel="noopener">https://d3tpjv12mjgmtd.cloudfront.net</a></div>
+        <div class="meta-pill"><strong>Sandbox Region:</strong> <code>us-east-1</code> (organizer-assigned)</div>
+        <div class="meta-pill"><strong>Starter Code Edits:</strong> <strong>0 lines changed</strong></div>
+        <div class="meta-pill"><strong>PageSpeed Mobile 4G:</strong> <a href="https://pagespeed.web.dev/analysis/https-d3tpjv12mjgmtd-cloudfront-net/wy4fof14q8fvw2n3o9h6v5?form_factor=mobile" target="_blank" rel="noopener">100/100 Report ↗</a></div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sid">INDEX</span> Quick Navigation &amp; Verification Overview (All 10 Documented Live Tests)</h2>
+        <span class="pass-pill">Click any row to jump directly to proof ↓</span>
+      </div>
+
+      <table class="ov-table">
+        <thead>
+          <tr>
+            <th style="width:46px">ID</th>
+            <th style="width:22%">Scenario / Test Suite</th>
+            <th style="width:16%">Requirement Proved</th>
+            <th>Key Verified Live Result</th>
+            <th style="width:74px">Jump</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>S1</strong></td>
+            <td><strong>Stop-a-Server Failover &amp; Self-Heal</strong></td>
+            <td><span class="req-tag">Must #2 &amp; #4</span></td>
+            <td><code>~22 s</code> ALB drain · <strong>83/83 HTTP 200</strong> · <strong>Order #69 (SAR 450)</strong> mid-outage · <strong>2 min 27 s</strong> full 2-node recovery · <strong>0 lost orders</strong></td>
+            <td><a class="jump-btn" href="#s1">View S1</a></td>
+          </tr>
+          <tr>
+            <td><strong>S2</strong></td>
+            <td><strong>Ramadan Peak Load Test (2 → 3 → 2)</strong></td>
+            <td><span class="req-tag">Must #3 · Stretch #3</span></td>
+            <td><strong>53,137 HTTP 200</strong> in 285.5 s · <strong>0 errors (0.00%)</strong> · <code>186.1 req/s</code> · CPU <code>93.41% → 0.81%</code> · <strong>2 → 3 → 2</strong> in <strong>7 min 33 s</strong></td>
+            <td><a class="jump-btn" href="#s2">View S2</a></td>
+          </tr>
+          <tr>
+            <td><strong>S3</strong></td>
+            <td><strong>Global Mobile Speed &amp; HTTPS Store</strong></td>
+            <td><span class="req-tag">Must #1 · Should #1, #4</span></td>
+            <td>Google PageSpeed <strong>100/100</strong> Perf &amp; Best Practices · <strong>1.0 s Mobile Slow-4G LCP</strong> (<code>0.3 s</code> Desktop) · <code>0 ms</code> TBT · <code>0</code> CLS</td>
+            <td><a class="jump-btn" href="#s3">View S3</a></td>
+          </tr>
+          <tr>
+            <td><strong>S4</strong></td>
+            <td><strong>Origin Lock &amp; Direct-ALB Block</strong></td>
+            <td><span class="req-tag">Must #6 · Should #1</span></td>
+            <td>Direct ALB HTTP <code>curl</code> timed out (CF prefix list <code>pl-3b927c52</code> + <code>X-Origin-Verify</code>) · CloudFront HTTPS <strong>HTTP/2 200</strong></td>
+            <td><a class="jump-btn" href="#s4">View S4</a></td>
+          </tr>
+          <tr>
+            <td><strong>S5</strong></td>
+            <td><strong>8-Language GenAI Catalog (210 Rows)</strong></td>
+            <td><span class="req-tag">Stretch #5 GenAI</span></td>
+            <td><strong>30 × 7</strong> generated languages (<strong>8 live</strong> on <code>/product/16</code>) · <strong>0 placeholders</strong> · <strong>0 edits</strong> to <code>app.py</code> · <code>0 MB</code> idle RAM</td>
+            <td><a class="jump-btn" href="#s5">View S5</a></td>
+          </tr>
+          <tr>
+            <td><strong>S6</strong></td>
+            <td><strong>Arabic AI Sales Adviser &amp; Guardrail v3</strong></td>
+            <td><span class="req-tag">GenAI · Resp. AI</span></td>
+            <td>Real 5-action Arabic email via SNS (<strong>15% cap</strong> + owner approval) · <strong>3/3 adversarial probes BLOCKED</strong> (<code>GUARDRAIL_INTERVENED</code>)</td>
+            <td><a class="jump-btn" href="#s6">View S6</a></td>
+          </tr>
+          <tr>
+            <td><strong>S7</strong></td>
+            <td><strong>RAM Headroom &amp; MySQL PDPL Block</strong></td>
+            <td><span class="req-tag">Must #6 · PDPL</span></td>
+            <td>Live <code>free -m</code>: <strong>465/916 MiB</strong> (<code>303</code> avail, <code>0</code> swap → rules out <code>t4g.nano</code>) · <code>adviser</code> denied <code>orders</code> (<strong>MySQL Error 1142</strong>)</td>
+            <td><a class="jump-btn" href="#s7">View S7</a></td>
+          </tr>
+          <tr>
+            <td><strong>S8</strong></td>
+            <td><strong>Multi-AZ RDS, 0-NAT VPC &amp; 0-SSH SGs</strong></td>
+            <td><span class="req-tag">Must #4, #5, #6</span></td>
+            <td><code>Multi-AZ: Yes</code> + KMS encryption · 3-AZ / 6 subnets / <strong>0 NAT GW</strong> · strict <code>alb-sg → app-sg → db-sg</code> (<strong>0 SSH, 0 0.0.0.0/0</strong>)</td>
+            <td><a class="jump-btn" href="#s8">View S8</a></td>
+          </tr>
+          <tr>
+            <td><strong>S9</strong></td>
+            <td><strong>SSM SecureStrings &amp; Least-Priv IAM</strong></td>
+            <td><span class="req-tag">Must #6 Security</span></td>
+            <td><strong>6</strong> Standard <code>SecureString</code> secrets · <code>dar-al-oud-eb-ec2-role</code> scoped strictly to <strong>5 params &amp; 3 SNS topics</strong> (zero <code>*</code>)</td>
+            <td><a class="jump-btn" href="#s9">View S9</a></td>
+          </tr>
+          <tr>
+            <td><strong>S10</strong></td>
+            <td><strong>Alarms, SNS, Orders, Budgets &amp; Lambda</strong></td>
+            <td><span class="req-tag">Should #3 · Stretch #4</span></td>
+            <td><strong>5</strong> CW alarms (<code>OK</code>) · <strong>4</strong> SNS topics · Order <code>#70</code> (<code>SAR 875</code>) <code>&lt;60 s</code> · <strong>$30</strong> budget (<code>$0.00</code>) · S3→Lambda invalidation (<code>~5 s</code>)</td>
+            <td><a class="jump-btn" href="#s10">View S10</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== PAGE 2: S1 FAILOVER & SELF-HEALING ==================== -->
+    <section id="s1" class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sid">S1</span> Live Stop-a-Server Failure Test &amp; Self-Healing Playback</h2>
+        <div><span class="pass-pill">PASS · 0 Lost Orders · 2 min 27 s Full Recovery</span> &nbsp;<a class="back-top" href="#top">↑ Top</a></div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi"><div class="v">~22 s</div><div class="l">ALB health-check drain (Run 3; 19 s Run 2)</div></div>
+        <div class="kpi"><div class="v">83 / 83</div><div class="l">Consecutive HTTP 200 on surviving AZ</div></div>
+        <div class="kpi"><div class="v">Order #69</div><div class="l">SAR 450 placed &amp; emailed mid-outage</div></div>
+        <div class="kpi"><div class="v">2 min 27 s</div><div class="l">Full 2-server capacity restored by ASG</div></div>
+      </div>
+
+      <div class="sc-layout">
+        <div>
+          <table class="tl-table">
+            <thead>
+              <tr><th style="width:96px">Time (+01:00)</th><th style="width:140px">Event</th><th>Verified Telemetry (<code>6/terminal_output.txt</code> &amp; ASG)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>02:20:54–21:40</code></td><td><strong>2-Server Baseline</strong></td><td>31 consecutive <code>HTTP 200</code> alternating across <code>ip-10-0-47-88</code> (<code>1c</code>) &amp; <code>ip-10-0-9-246</code> (<code>1a</code>).</td></tr>
+              <tr><td><code>~02:21:40</code></td><td><strong>Server Stopped</strong></td><td>Operator stops <code>i-03ee408fea2a78724</code> (<code>us-east-1a</code>) in EC2 Console.</td></tr>
+              <tr><td><code>02:21:41–22:03</code></td><td><strong>~22 s ALB Drain</strong></td><td>1× <code>502</code>, 1× <code>200</code>, 4× 4 s timeouts while ALB completes failed <code>/health</code> checks.</td></tr>
+              <tr class="hl"><td><code>02:22:04–24:06</code></td><td><strong>Surviving AZ Live</strong></td><td><strong>83/83 consecutive HTTP 200</strong> (<code>0.28–0.83 s</code>) served by <code>ip-10-0-47-88</code> (<code>us-east-1c</code>).</td></tr>
+              <tr class="hl"><td><code>02:22:52</code></td><td><strong>Mid-Outage Order</strong></td><td><strong>Order #69</strong> (<code>Cambodian Oud Oil 3ml</code>, <strong>SAR 450</strong>) persisted to RDS &amp; emailed via SNS.</td></tr>
+              <tr><td><code>02:23:07–23:49</code></td><td><strong>ASG Auto-Replace</strong></td><td>ASG terminates dead <code>i-03ee408fea2a78724</code> and launches <code>i-07ea72208aae76394</code> in <code>1a</code>.</td></tr>
+              <tr class="hl"><td><code>02:24:08–24:58</code></td><td><strong>2-Node Restored</strong></td><td>New <code>ip-10-0-4-221</code> joins ALB (<code>0.295 s</code>); next 36 probes alternate cleanly (<strong>100% 200</strong>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="sc-card">
+            <h3><span>Continuous Health Probe: Surviving Node → Replacement Joins</span></h3>
+            <div class="sc-img compact"><img src="evidence-assets/e04_failover_recovery_terminal.png" alt="Failover terminal recovery"></div>
+          </div>
+          <div class="sc-card">
+            <h3><span>AWS Auto Scaling Group Activity History (Self-Heal + Scaling)</span></h3>
+            <div class="sc-img compact"><img src="evidence-assets/e02_asg_elasticity_and_selfheal.png" alt="ASG self-heal activity"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: S2 LOAD TEST + S3 PAGESPEED + S4 ORIGIN LOCK ==================== -->
+    <section id="s2" class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sid">S2</span> Ramadan Peak Load Test (2 → 3 → 2) · <span class="sid" id="s3">S3</span> Global Speed · <span class="sid" id="s4">S4</span> Origin Lock</h2>
+        <div><span class="pass-pill">PASS · 53,137 req (0 Errors) · 100/100 Speed · ALB Locked</span> &nbsp;<a class="back-top" href="#top">↑ Top</a></div>
+      </div>
+
+      <div class="sc-grid-3">
+        <div class="sc-card">
+          <h3><span>S2 · Ramadan Peak Load Test</span><span class="pass-pill">53,137 OK · 0 Err</span></h3>
+          <div class="sc-img tall"><img src="evidence-assets/e03_load_test_53k.png" alt="53,137 HTTP 200 requests 0 errors"></div>
+          <ul class="sc-list">
+            <li><strong>80 workers × 285.5 s:</strong> <code>53,137</code> HTTP 200, <strong>0 errors (0.00%)</strong>, <code>186.1 req/s</code>, steady <code>432–452 ms</code> avg latency.</li>
+            <li><strong>Scale-out:</strong> CPU hit <code>93.41%</code> (<code>&gt;40%</code>) at <code>02:51:33</code> → ASG launched 3rd node in <code>us-east-1b</code> (all 3 AZs active).</li>
+            <li><strong>Scale-in:</strong> After load stopped, CPU fell to <code>0.81%</code> (<code>&lt;20%</code>) at <code>02:58:18</code> → shrank <code>3 → 2</code>. <strong>Full cycle: 7 min 33 s</strong> (see S1 ASG log).</li>
+          </ul>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S3 · Global Mobile Performance</span><span class="pass-pill">100/100 · 1.0 s LCP</span></h3>
+          <div class="sc-img tall"><img src="evidence-assets/e05_pagespeed_mobile_100.png" alt="PageSpeed 100/100 Mobile Slow 4G"></div>
+          <ul class="sc-list">
+            <li><strong>Emulated Moto G Power, Slow 4G (Lighthouse 13.7.0):</strong> <strong>100/100</strong> Performance &amp; Best Practices, <code>91</code> SEO, <code>88</code> Accessibility.</li>
+            <li><strong>Core Web Vitals:</strong> FCP <code>0.9 s</code> · <strong>LCP 1.0 s</strong> (Desktop <code>0.3 s</code>) · TBT <code>0 ms</code> · CLS <code>0</code> · Speed Index <code>1.1 s</code>.</li>
+            <li>Proves <code>&lt; 2.5 s</code> target for pilgrims abroad in Egypt, Turkey &amp; Indonesia.</li>
+          </ul>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S4 · Origin Lock &amp; HTTPS Only</span><span class="pass-pill">Direct ALB Blocked</span></h3>
+          <div class="sc-img tall"><img src="evidence-assets/e06_origin_lock_https.png" alt="Direct ALB blocked while CloudFront HTTPS succeeds"></div>
+          <ul class="sc-list">
+            <li><strong>Layer 1 (SG):</strong> <code>alb-sg</code> permits TCP 80 strictly from CloudFront managed prefix list <code>pl-3b927c52</code>.</li>
+            <li><strong>Layer 2 (Header):</strong> ALB listener verifies secret <code>X-Origin-Verify</code> header; all other requests hit default <code>403</code> rule.</li>
+            <li><strong>Verified:</strong> Direct <code>curl</code> to ALB DNS times out; CloudFront HTTPS returns <strong><code>HTTP/2 200</code></strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: S5 & S6 GENAI + S7 RAM & PDPL ==================== -->
+    <section id="s5" class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sid">S5</span> 8-Language Catalog · <span class="sid" id="s6">S6</span> Arabic AI Adviser &amp; Guardrail v3 · <span class="sid" id="s7">S7</span> RAM &amp; PDPL Isolation</h2>
+        <div><span class="pass-pill">PASS · 210 Descriptions · 3/3 Blocked · MySQL Error 1142</span> &nbsp;<a class="back-top" href="#top">↑ Top</a></div>
+      </div>
+
+      <div class="sc-grid-2" style="margin-bottom:10px">
+        <div class="sc-card">
+          <h3><span>S6 · Weekly Arabic AI Sales Adviser (Real Starter-Data Email)</span><span class="pass-pill">~25 SAR/yr</span></h3>
+          <div class="sc-img"><img src="evidence-assets/e15_arabic_ai_adviser.png" alt="Weekly Arabic AI Adviser email"></div>
+          <p class="sc-text"><strong>5 grounded actions (2026-10-10..16):</strong> 2 gift bundles (<code>10.5×</code> &amp; <code>9.3×</code> co-occurrence), 2 temporary discounts capped at <strong>15%</strong> with margin-check &amp; owner approval, and 1 trend watch. Explicit human-in-the-loop closing disclaimer.</p>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S5 &amp; S6 · 8-Language Storefront (/product/16) &amp; Guardrail v3</span><span class="pass-pill">210 Live · 3/3 Blocked</span></h3>
+          <div class="sc-img"><img src="evidence-assets/e16_multilingual_and_guardrail.png" alt="8 languages and Guardrail v3 blocking 3 probes"></div>
+          <p class="sc-text"><strong>30 × 7 = 210 descriptions</strong> (<code>0</code> placeholders, <code>0</code> edits to <code>app.py</code>) via Nova Pro + Guardrail <code>v3</code> (<code>jn74ox9yyf20</code>). Empirically tuned <code>v1 → v3</code> to keep authentic Arabic oud/musk terms while blocking <strong>3/3 adversarial probes</strong> (Medical, Fake Urgency, PII).</p>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <h3><span>S7 · Empirical Server RAM Sizing (465/916 MiB) &amp; Database-Enforced PDPL PII Isolation (Error 1142)</span><span class="pass-pill">Verified over Session Manager</span></h3>
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:center">
+          <div class="sc-img compact" style="margin-bottom:0"><img src="evidence-assets/e01_ram_and_pii_block.png" alt="RAM headroom and MySQL 1142 PII block"></div>
+          <ul class="sc-list" style="margin:0">
+            <li><strong>RAM Headroom:</strong> <code>916 MiB</code> total · <strong>465 MiB used</strong> · <strong>303 MiB available</strong> · <code>0</code> swap with all 3 <code>Procfile</code> processes (<code>web</code>, <code>notifier</code>, <code>adviser</code>) → empirically rules out 512 MiB <code>t4g.nano</code>.</li>
+            <li><strong>Saudi PDPL Hard Boundary:</strong> MySQL user <code>adviser</code> reads <strong>70 rows</strong> from de-identified view <code>adviser_orders</code>, while direct <code>SELECT customer_name FROM orders</code> is rejected with <strong>MySQL Error 1142</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: S8 RDS / VPC / SG + S9 SSM / IAM ==================== -->
+    <section id="s8" class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sid">S8</span> Multi-AZ RDS, 0-NAT VPC &amp; Zero-SSH SGs · <span class="sid" id="s9">S9</span> SSM Secrets &amp; Least-Privilege IAM</h2>
+        <div><span class="pass-pill">PASS · Zero Public DB · Zero SSH · Zero Wildcard IAM</span> &nbsp;<a class="back-top" href="#top">↑ Top</a></div>
+      </div>
+
+      <div class="sc-grid-3" style="margin-bottom:10px">
+        <div class="sc-card">
+          <h3><span>S8a · Multi-AZ Encrypted RDS</span><span class="pass-pill">MySQL 8.4.11</span></h3>
+          <div class="sc-img compact"><img src="evidence-assets/e08_rds_multiaz_encrypted.png" alt="RDS Multi-AZ encrypted"></div>
+          <p class="sc-text"><code>Multi-AZ: Yes</code> (secondary <code>us-east-1b</code>), KMS encrypted (<code>aws/rds</code>), 20 GiB <code>gp3</code> (autoscale to 50 GiB), 35-day backups, private subnets only.</p>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S8b · 3-AZ VPC (0 NAT GW)</span><span class="pass-pill">6 Subnets</span></h3>
+          <div class="sc-img compact"><img src="evidence-assets/e09_vpc_3az_zero_nat.png" alt="3-AZ VPC 0 NAT Gateways"></div>
+          <p class="sc-text"><code>dar-al-oud-vpc</code> (<code>10.0.0.0/16</code>): 3 public + 3 private subnets across 3 AZs with 1 IGW and <strong>0 NAT Gateways</strong> (saves $29–$95/mo).</p>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S8c · Zero-SSH 3-Tier SGs</span><span class="pass-pill">Zero Port 22</span></h3>
+          <div class="sc-img compact"><img src="evidence-assets/e10_zero_ssh_sg_chain.png" alt="Zero-SSH 3-tier SG chain"></div>
+          <p class="sc-text">CloudShell verified: <code>CF pl-3b927c52 → alb-sg:80 → app-sg:80 → db-sg:3306</code>. Every tier has <code>CIDRs: []</code> and zero SSH.</p>
+        </div>
+      </div>
+
+      <div class="sc-grid-2">
+        <div class="sc-card">
+          <h3><span>S9a · 6 Encrypted SSM Parameter Store Secrets</span><span class="pass-pill">Standard SecureString</span></h3>
+          <div class="sc-img compact"><img src="evidence-assets/e11_ssm_securestrings.png" alt="6 SSM SecureString parameters"></div>
+          <p class="sc-text">All 6 credentials stored encrypted in SSM (<code>db</code>, <code>notifier</code>, <code>adviser</code>, <code>admin</code>, <code>secret-key</code>, <code>cloudfront-secret</code>) — zero plaintext passwords in Git or Beanstalk console.</p>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S9b · Least-Privilege EC2 IAM Inline Policy</span><span class="pass-pill">Zero * Scope</span></h3>
+          <div class="sc-img compact"><img src="evidence-assets/e12_iam_least_privilege.png" alt="Least-privilege EC2 IAM inline policy"></div>
+          <p class="sc-text"><code>dar-al-oud-eb-ec2-role</code> reads strictly <strong>5 app secrets</strong> (blocking <code>cloudfront-secret</code>) and publishes strictly to <strong>3 app SNS topics</strong> (blocking <code>critical</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: S10 OPERATIONS, ALARMS, BUDGETS & LAMBDA ==================== -->
+    <section id="s10" class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sid">S10</span> CloudWatch Alarms, Role-Separated SNS, Orders, AWS Budgets &amp; Photo Auto-Refresh</h2>
+        <div><span class="pass-pill">PASS · 5 Alarms OK · 4 SNS Topics · $0.00 Spend · ~5 s Invalidation</span> &nbsp;<a class="back-top" href="#top">↑ Top</a></div>
+      </div>
+
+      <div class="sc-grid-2" style="margin-bottom:10px">
+        <div class="sc-card">
+          <h3><span>S10a · 5 Custom CloudWatch Alarms (OK) &amp; 4 SNS Topics</span><span class="pass-pill">Owner vs. Khalid</span></h3>
+          <div class="sc-img tall"><img src="evidence-assets/e13_cloudwatch_and_sns.png" alt="5 CloudWatch alarms and 4 SNS topics"></div>
+          <p class="sc-text">All 5 operational alarms active &amp; <code>OK</code> (incl. global CloudFront <code>5xx ≥ 75%</code> and <code>scaling-above-2</code> 15-min surge detector). 4 SNS topics isolate owner orders (<strong>Order #70, SAR 875 delivered &lt;60 s</strong>), weekly AI advice, and critical outages from Khalid's ops alerts.</p>
+        </div>
+
+        <div class="sc-card">
+          <h3><span>S10b · Event-Driven Photo Refresh (S3 → Lambda → CloudFront)</span><span class="pass-pill">~5 s Auto Clear</span></h3>
+          <div class="sc-img tall"><img src="evidence-assets/e07_s3_lambda_invalidation.png" alt="S3 trigger Lambda and completed CloudFront invalidations"></div>
+          <p class="sc-text">Uploading a replacement image to S3 <code>images/</code> invokes Python 3.12 Lambda <code>dar-al-oud-cloudfront-invalidate</code> automatically; two targeted CloudFront invalidations verified <strong><code>Completed</code></strong> with zero manual step.</p>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <h3><span>S10c · Live AWS Budgets Guardrail ($30.00/mo Sandbox Cap · 4 Actual Thresholds · $0.00 Spend)</span><span class="pass-pill">Healthy / OK</span></h3>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:center">
+          <div class="sc-img compact" style="margin-bottom:0;height:112px"><img src="evidence-assets/e14_aws_budgets.png" alt="AWS Budgets $30 cap healthy at $0.00"></div>
+          <p class="sc-text"><strong>Automated spend control:</strong> Live budget <code>dar-al-oud-sandbox-budget</code> caps spend at <strong>$30.00/mo</strong> (inside the $40 freeze limit) with 4 Actual thresholds (<code>20% / 50% / 80% / 100%</code>), all <code>OK</code> at <strong>$0.00 (0.00%)</strong>. Production UAE uses <strong>$105</strong> (forecast/actual) and <strong>$129</strong> (actual ceiling, DR included).</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <div><strong>Team SAM</strong> · Dar Al-Oud, Always Open — Live Verification &amp; Scenario Playback (10 Verified Test Suites)</div>
+      <div>Manara Cloud Computing Hackathon (Al-Madinah) · December 2026</div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -15,14 +15,15 @@ Cloud migration design, pricing analysis, GenAI tooling, and live AWS deployment
 
 | Deliverable | Path |
 |---|---|
-| **5-Slide Final Pitch Deck (PDF)** | [Dar-Al-Oud_Always-Open_Phase2_deck.pdf](deliverables/phase-2/Dar-Al-Oud_Always-Open_Phase2_deck.pdf) |
-| **6-Minute Live Demo & Q&A Scripts (EN / AR)** | [demo-script-6min.md](deliverables/phase-2/demo-script-6min.md) · [demo-script-6min-ar.md](deliverables/phase-2/demo-script-6min-ar.md) |
-| **Live Verification & Scenarios (44 Screenshots)** | [live-verification-and-scenarios.md](deliverables/phase-2/live-verification-and-scenarios.md) |
+| **5-Slide Final Pitch Deck `v2` (PDF — Abu Khalid Edition)** | [Dar-Al-Oud_Always-Open_Phase2_deck_v2.pdf](deliverables/phase-2/Dar-Al-Oud_Always-Open_Phase2_deck_v2.pdf) *(original v1 kept at [Dar-Al-Oud_Always-Open_Phase2_deck.pdf](deliverables/phase-2/Dar-Al-Oud_Always-Open_Phase2_deck.pdf))* |
+| **Slide-by-Slide Presenter Guide for Deck `v2` (EN / AR)** | [slide-by-slide-guide-v2.md](deliverables/phase-2/slide-by-slide-guide-v2.md) · [slide-by-slide-guide-v2-ar.md](deliverables/phase-2/slide-by-slide-guide-v2-ar.md) |
+| **Business Case & Pricing Report (4-Page PDF / HTML)** | [business-case.pdf](deliverables/phase-2/business-case.pdf) · [business-case.html](deliverables/phase-2/business-case.html) · [stage1-artifact-notes.md](pricing/stage1-artifact-notes.md) |
+| **Architecture Decision Record + 16 Live Evidences (8-Page PDF / MD)** | [decision-record.pdf](deliverables/phase-2/decision-record.pdf) · [decision-record.html](deliverables/phase-2/decision-record.html) · [decision-record.md](docs/decision-record.md) |
+| **Live Verification & Scenarios Dossier (6-Page PDF / HTML / MD)** | [live-verification-and-scenarios.pdf](deliverables/phase-2/live-verification-and-scenarios.pdf) · [live-verification-and-scenarios.html](deliverables/phase-2/live-verification-and-scenarios.html) · [live-verification-and-scenarios.md](deliverables/phase-2/live-verification-and-scenarios.md) |
 | **Architecture Diagram (PNG / PDF / Draw.io)** | [architecture.png](deliverables/phase-2/architecture.png) · [architecture.pdf](deliverables/phase-2/architecture.pdf) · [architecture.drawio](docs/architecture.drawio) |
-| **Architecture Decision Record (PDF / MD)** | [decision-record.pdf](deliverables/phase-2/decision-record.pdf) · [decision-record.md](docs/decision-record.md) |
+| **6-Minute Live Demo & Q&A Scripts (EN / AR)** | [demo-script-6min.md](deliverables/phase-2/demo-script-6min.md) · [demo-script-6min-ar.md](deliverables/phase-2/demo-script-6min-ar.md) |
 | **Jury Q&A Flashcards (EN / AR)** | [jury-qa.md](docs/jury-qa.md) · [jury-qa-ar.md](docs/jury-qa-ar.md) |
 | **DR, Cutover & Cleanup Runbook** | [dr-runbook.md](docs/dr-runbook.md) |
-| **Pricing Estimate Notes (UAE + Frankfurt DR)** | [stage1-artifact-notes.md](pricing/stage1-artifact-notes.md) |
 
 ---
 

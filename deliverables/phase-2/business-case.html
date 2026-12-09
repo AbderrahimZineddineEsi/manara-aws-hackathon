@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dar Al-Oud, Always Open — Cloud Migration Business Case</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 7.5mm 8.5mm 8mm 8.5mm;
+    }
+    :root {
+      --navy-dark: #0F243E;
+      --navy: #1B365D;
+      --teal: #0F766E;
+      --teal-soft: #ECFDF5;
+      --teal-border: #A7F3D0;
+      --gold: #C9972C;
+      --gold-soft: #FDF8EC;
+      --gold-border: #F3D999;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --text-dark: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --border: #DCE4EE;
+      --row-alt: #F8FAFC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 22px 28px;
+      font-family: "Inter", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-body);
+      background: #EEF2F6;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+    .doc {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(15, 36, 62, 0.08);
+      overflow: hidden;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #FFFFFF;
+      padding: 18px 24px 14px;
+      border-top: 4px solid var(--gold);
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #E5C16C;
+      margin-bottom: 4px;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+    .hero-kpi {
+      flex-shrink: 0;
+      background: rgba(201, 151, 44, 0.16);
+      border: 1px solid rgba(229, 193, 108, 0.6);
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-align: right;
+    }
+    .hero-kpi .big {
+      font-size: 20px;
+      font-weight: 800;
+      color: #FDE68A;
+      line-height: 1.1;
+    }
+    .hero-kpi .small {
+      font-size: 10.2px;
+      color: #E2E8F0;
+      margin-top: 2px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .hero code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FDE68A;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(229, 193, 108, 0.35);
+      border-radius: 5px;
+      padding: 3.5px 9px;
+      font-size: 10.5px;
+      color: #F8FAFC;
+    }
+    .meta-pill strong { color: #E5C16C; }
+    .meta-pill a { color: #FFFFFF; text-decoration: underline; text-underline-offset: 2px; }
+
+    .section {
+      padding: 14px 22px 16px;
+    }
+    .section.page-break {
+      break-before: page;
+      page-break-before: always;
+      padding-top: 6px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .sec-num {
+      background: var(--navy);
+      color: #FDE68A;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .sec-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* 3-col executive comparison cards */
+    .vs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .vs-card {
+      border: 1px solid var(--border);
+      border-top: 4px solid #94A3B8;
+      border-radius: 8px;
+      padding: 11px 13px;
+      background: #FFFFFF;
+    }
+    .vs-card.chosen {
+      border-top-color: var(--teal);
+      background: linear-gradient(180deg, #F0FDF9 0%, #FFFFFF 36%);
+    }
+    .vs-card.best {
+      border-top-color: var(--gold);
+      background: linear-gradient(180deg, #FEFBF2 0%, #FFFFFF 36%);
+    }
+    .vs-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .vs-card h3 {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+    .pill {
+      display: inline-block;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 9.8px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+    .pill-gold { background: var(--gold-soft); color: #92600A; border: 1px solid var(--gold-border); }
+    .pill-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .pill-bad { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .pill-muted { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+
+    .price-big {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      line-height: 1.1;
+    }
+    .price-big span {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+    .price-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin: 2px 0 8px;
+    }
+    .meter-track {
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #64748B;
+    }
+    .vs-card.chosen .meter-fill { background: var(--teal); }
+    .vs-card.best .meter-fill { background: var(--gold); }
+    .kv-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10.8px;
+    }
+    .kv-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dashed #E2E8F0;
+    }
+    .kv-list li:last-child { border-bottom: none; }
+    .kv-list strong { color: var(--navy-dark); }
+    .save-bar {
+      margin-top: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 10.6px;
+      font-weight: 700;
+      text-align: center;
+      background: #F1F5F9;
+      color: #475569;
+    }
+    .vs-card.chosen .save-bar { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+    .vs-card.best .save-bar { background: var(--gold-soft); color: #8A5A0A; border: 1px solid var(--gold-border); }
+
+    /* Callouts & split grids */
+    .callout-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+    }
+    .callout {
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 10.9px;
+      line-height: 1.42;
+    }
+    .callout.risk {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red);
+      color: #7F1D1D;
+    }
+    .callout.cash {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-left: 4px solid var(--gold);
+      color: var(--text-dark);
+    }
+    .callout.teal {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      border-left: 4px solid var(--teal);
+      color: #115E59;
+    }
+    .callout h4 {
+      margin: 0 0 3px;
+      font-size: 11.4px;
+      font-weight: 800;
+    }
+
+    /* Tables */
+    table.bc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.8px;
+      line-height: 1.32;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    table.bc-table thead th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      padding: 5px 7px;
+      border-bottom: 2px solid var(--gold);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    table.bc-table thead th.num, table.bc-table tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.bc-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      break-inside: avoid;
+    }
+    table.bc-table tbody tr:nth-child(even) { background: var(--row-alt); }
+    table.bc-table tbody tr.hl { background: #ECFDF5; }
+    table.bc-table tbody tr.hl-gold { background: #FEFBF2; }
+    table.bc-table tbody td {
+      padding: 4.5px 7px;
+      vertical-align: top;
+      border-right: 1px solid var(--border);
+    }
+    table.bc-table tbody td:last-child { border-right: none; }
+    .sub-txt {
+      display: block;
+      font-size: 9.6px;
+      color: var(--text-muted);
+      margin-top: 1.5px;
+    }
+
+    /* Bar chart */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      background: #FFFFFF;
+    }
+    .panel h3 {
+      margin: 0 0 2px;
+      font-size: 11.4px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+    .panel .sub {
+      margin: 0 0 6px;
+      font-size: 9.6px;
+      color: var(--text-muted);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 152px 1fr 56px;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4.5px;
+      font-size: 9.8px;
+    }
+    .bar-row .lbl { font-weight: 600; color: var(--text-dark); }
+    .bar-track {
+      height: 11px;
+      background: #F1F5F9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+    .bar-fill.disc { background: linear-gradient(90deg, #1B365D, #2563EB); }
+    .bar-fill.fixed { background: #94A3B8; }
+    .bar-fill.dr { background: var(--teal); }
+    .bar-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-dark);
+    }
+    .legend-inline {
+      display: flex;
+      gap: 14px;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    /* Stat strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+    }
+    .stat-box .k { font-size: 9.8px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-box .v { font-size: 16px; font-weight: 800; color: var(--navy-dark); margin: 2px 0; }
+    .stat-box .d { font-size: 9.8px; color: var(--text-body); line-height: 1.32; }
+
+    /* Evidence image mini-frames */
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .proof-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+    }
+    .proof-card h4 {
+      margin: 0 0 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+    .proof-img {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      padding: 3px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .proof-img img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .proof-card p {
+      margin: 5px 0 0;
+      font-size: 10px;
+      color: var(--text-body);
+    }
+    code {
+      font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+      font-size: 0.88em;
+      background: #EEF2F7;
+      color: var(--navy);
+      padding: 1px 3.5px;
+      border-radius: 3px;
+    }
+    .doc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 22px 10px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .doc { box-shadow: none; border-radius: 0; max-width: none; }
+      .section { padding: 10px 6px 8px; }
+      .doc-footer { padding: 6px 6px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <!-- ==================== PAGE 1: EXECUTIVE SUMMARY & TODAY VS AWS ==================== -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Phase 2 Deliverable · Financial Business Case for Abu Khalid &amp; Judging Panel</div>
+          <h1>Dar Al-Oud, Always Open — Cloud Migration Business Case</h1>
+          <p class="hero-sub">Honest yearly cost comparison, 4-Region pricing analysis, "Start, Then Commit" cash-flow model, peak elasticity &amp; live cost guardrails.</p>
+        </div>
+        <div class="hero-kpi">
+          <div class="big">33%–46% Lower</div>
+          <div class="small">All-In Yearly Operating Cost vs. Office PC<br>(&gt;70% under the $400/mo budget cap)</div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-pill"><strong>UAE Pricing Calculator:</strong> <a href="https://calculator.aws/#/estimate?id=c08faf90976b8645a6999c510fe9a1a96d0c1f35" target="_blank" rel="noopener">calculator.aws/#/estimate?id=c08faf90...1f35</a></div>
+        <div class="meta-pill"><strong>Production Region:</strong> Middle East (UAE) <code>me-central-1</code> + Frankfurt DR (<code>$0.63/mo</code>)</div>
+        <div class="meta-pill"><strong>Exchange Rate:</strong> 1 USD = 3.75 SAR · Shop internet line excluded from both sides</div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sec-num">01</span> Today's Office PC vs. AWS Production (Annual Operating Cost)</h2>
+        <span class="sec-note">Includes Frankfurt DR (SAR 28/yr) &amp; Khalid's time (50 SAR/hr); outage losses shown separately</span>
+      </div>
+
+      <div class="vs-grid">
+        <div class="vs-card">
+          <div class="vs-card-top">
+            <h3>Today: Single Office PC</h3>
+            <span class="pill pill-muted">Current Baseline</span>
+          </div>
+          <div class="price-big">SAR 7,980 <span>($2,128 / yr)</span></div>
+          <div class="price-sub">~SAR 665 / mo · Single point of failure · Manual USB</div>
+          <div class="meter-track"><div class="meter-fill" style="width:100%"></div></div>
+          <ul class="kv-list">
+            <li><span>Office PC (SAR 4,500 / 3 yrs)</span><strong>SAR 1,500 ($400)</strong></li>
+            <li><span>24/7 PC Electricity (SAR 40/mo)</span><strong>SAR 480 ($128)</strong></li>
+            <li><span>Khalid's time (10 h/mo × SAR 50)</span><strong>SAR 6,000 ($1,600)</strong></li>
+            <li><span>AWS Infrastructure + DR</span><strong>SAR 0</strong></li>
+          </ul>
+          <div class="save-bar">High outage exposure: 18,000 SAR lost last Ramadan</div>
+        </div>
+
+        <div class="vs-card chosen">
+          <div class="vs-card-top">
+            <h3>AWS On-Demand (Start Here)</h3>
+            <span class="pill pill-ok">Months 1–3 Trial</span>
+          </div>
+          <div class="price-big">SAR 4,763–5,363 <span>($1,270–$1,430 / yr)</span></div>
+          <div class="price-sub">~$106–$119 / mo all-in · $0 upfront · $0 lock-in</div>
+          <div class="meter-track"><div class="meter-fill" style="width:67%"></div></div>
+          <ul class="kv-list">
+            <li><span>PC + 24/7 Electricity</span><strong>SAR 0</strong></li>
+            <li><span>AWS UAE Base ($91.88/mo)</span><strong>SAR 4,135 ($1,103)</strong></li>
+            <li><span>Frankfurt DR Copies ($0.63/mo)</span><strong>SAR 28 ($8)</strong></li>
+            <li><span>Khalid's time (1–2 h/mo × SAR 50)</span><strong>SAR 600–1,200</strong></li>
+          </ul>
+          <div class="save-bar">Saves SAR 2,617–3,217 / yr (33%–40% lower)</div>
+        </div>
+
+        <div class="vs-card best">
+          <div class="vs-card-top">
+            <h3>AWS 1-Year Plan (After Ramadan)</h3>
+            <span class="pill pill-gold">Recommended Year 1+</span>
+          </div>
+          <div class="price-big">SAR 4,296–4,896 <span>($1,146–$1,306 / yr)</span></div>
+          <div class="price-sub">~$95–$109 / mo all-in · Compute SP + RDS RI ($0 upfront)</div>
+          <div class="meter-track"><div class="meter-fill" style="width:61%"></div></div>
+          <ul class="kv-list">
+            <li><span>PC + 24/7 Electricity</span><strong>SAR 0</strong></li>
+            <li><span>AWS UAE 1-Yr Plan ($81.51/mo)</span><strong>SAR 3,668 ($978)</strong></li>
+            <li><span>Frankfurt DR Copies ($0.63/mo)</span><strong>SAR 28 ($8)</strong></li>
+            <li><span>Khalid's time (1–2 h/mo × SAR 50)</span><strong>SAR 600–1,200</strong></li>
+          </ul>
+          <div class="save-bar">Saves SAR 3,084–3,684 / yr (39%–46% lower)</div>
+        </div>
+      </div>
+
+      <div class="callout-row">
+        <div class="callout risk">
+          <h4>Protected Risk — Never Padded Into Operating Savings</h4>
+          Last Ramadan's 2-day power cut cost <strong>~SAR 18,000 ($4,800)</strong> in lost orders — roughly <strong>SAR 375 per hour</strong> during peak nights. Multi-AZ RDS, 3-AZ Auto Scaling, and Frankfurt DR eliminate this single-PC risk. Even preventing <strong>one 6-hour outage</strong> recovers more revenue (SAR 2,250) than the extra annual cash spent on AWS.
+        </div>
+        <div class="callout cash">
+          <h4>Honest Out-of-Pocket Cash Check (Excluding Khalid's Time)</h4>
+          If Abu Khalid asks <em>"how much actual cash leaves the register?"</em>: today's PC + power is <strong>SAR 1,980/yr ($528)</strong> vs. AWS UAE + DR at <strong>SAR 4,163/yr</strong> On-Demand (<strong>+SAR 2,183/yr</strong>) or <strong>SAR 3,696/yr</strong> on a 1-yr plan (<strong>+SAR 1,716/yr</strong>). One Ramadan outage costs <strong>&gt;8×</strong> that cash difference, and Khalid regains 8–9 hours every month. <em>(Shop internet stays in Madinah either way, so it is excluded from both sides; GenAI adviser + translations add ~SAR 25/yr.)</em>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: MONTHLY BILL ANATOMY & 4-REGION ANALYSIS ==================== -->
+    <section class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sec-num">02</span> Monthly Bill Breakdown: Always-On vs. Scales vs. Discountable</h2>
+        <span class="sec-note">Exact AWS Pricing Calculator lines for Middle East (UAE) + Frankfurt DR (My Estimate(2).csv)</span>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Where Every Dollar of the $92.51 / mo Production Bill Goes</h3>
+          <p class="sub">Blue = Always-on Compute &amp; DB ($50.28 total; $42.63 commit-eligible). Grey = Non-discountable running floor ($41.60). Teal = Cross-Region DR ($0.63).</p>
+          <div class="bar-row"><span class="lbl">RDS MySQL Multi-AZ + Storage</span><div class="bar-track"><div class="bar-fill disc" style="width:100%"></div></div><span class="bar-val">$33.84</span></div>
+          <div class="bar-row"><span class="lbl">Application Load Balancer</span><div class="bar-track"><div class="bar-fill fixed" style="width:61%"></div></div><span class="bar-val">$20.63</span></div>
+          <div class="bar-row"><span class="lbl">Public IPv4 Addresses (5×)</span><div class="bar-track"><div class="bar-fill fixed" style="width:54%"></div></div><span class="bar-val">$18.25</span></div>
+          <div class="bar-row"><span class="lbl">EC2 2× t4g.micro + 16 GB EBS</span><div class="bar-track"><div class="bar-fill disc" style="width:49%"></div></div><span class="bar-val">$16.44</span></div>
+          <div class="bar-row"><span class="lbl">CloudFront HTTPS + CDN *</span><div class="bar-track"><div class="bar-fill fixed" style="width:5%"></div></div><span class="bar-val">$1.45</span></div>
+          <div class="bar-row"><span class="lbl">CloudWatch Alarms &amp; Logs</span><div class="bar-track"><div class="bar-fill fixed" style="width:4%"></div></div><span class="bar-val">$1.23</span></div>
+          <div class="bar-row"><span class="lbl">Frankfurt DR (S3 + RDS + DT)</span><div class="bar-track"><div class="bar-fill dr" style="width:2.5%"></div></div><span class="bar-val">$0.63</span></div>
+          <div class="bar-row"><span class="lbl">S3 Photos + SNS + Lambda</span><div class="bar-track"><div class="bar-fill fixed" style="width:1%"></div></div><span class="bar-val">$0.04</span></div>
+          <div class="legend-inline">
+            <span><i class="dot" style="background:#1B365D"></i>Commit-eligible base ($42.63 compute/DB + $7.65 storage)</span>
+            <span><i class="dot" style="background:#94A3B8"></i>Fixed floor ($41.60)</span>
+            <span><i class="dot" style="background:#0F766E"></i>Frankfurt DR ($0.63)</span>
+          </div>
+          <p class="sub" style="margin:6px 0 0">* CloudFront's permanent 1 TB/mo free allowance drops its $1.45 line to $0 in practice; kept priced conservatively.</p>
+        </div>
+
+        <div class="panel">
+          <h3>What Runs 24/7 vs. What Scales for Ramadan (10× Peak)</h3>
+          <p class="sub">Predictable base bill with hard capacity cap — zero runaway spend.</p>
+          <table class="bc-table" style="margin-bottom:6px;font-size:9.3px;line-height:1.25">
+            <thead>
+              <tr><th>Layer</th><th>Behavior</th><th class="num">Monthly Cost</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl">
+                <td><strong>Always-On Core</strong><span class="sub-txt">2× t4g.micro (2 AZs), Multi-AZ RDS, ALB, CloudFront, S3, CW, SNS</span></td>
+                <td>24/7/365</td>
+                <td class="num"><strong>$91.88</strong></td>
+              </tr>
+              <tr class="hl">
+                <td><strong>Frankfurt DR Copies</strong><span class="sub-txt">S3 CRR ($0.03) + RDS backups ($0.52) + 1 GB transfer ($0.085)</span></td>
+                <td>Continuous</td>
+                <td class="num"><strong>+$0.63</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Ramadan Peak Scaling</strong><span class="sub-txt">Extra t4g.micro + EBS + IPv4 ($0.016/hr; scales 2 → 3 → 2 auto)</span></td>
+                <td>10 peak nights</td>
+                <td class="num"><strong>~$3 / mo avg</strong></td>
+              </tr>
+              <tr>
+                <td><strong>5-Server Worst-Case Cap</strong><span class="sub-txt">All 5 max servers pinned 100% of every hour all month (+$35.61)</span></td>
+                <td>Hard ASG max</td>
+                <td class="num"><strong>$128.12</strong></td>
+              </tr>
+              <tr>
+                <td><strong>GenAI Bonus (Bedrock)</strong><span class="sub-txt">Weekly Arabic adviser + 210 product descriptions (7 languages)</span></td>
+                <td>Weekly / batch</td>
+                <td class="num"><strong>~$0.55 / mo</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout teal" style="padding:7px 10px;font-size:10.2px">
+            <strong>68% below the $400/mo budget ceiling even in worst case:</strong> Even if 5 servers ran non-stop all month ($128.12/mo), Dar Al-Oud stays well below Abu Khalid's limit.
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-top:6px;margin-bottom:6px">
+        <h2 class="sec-title"><span class="sec-num">03</span> 4-Region Cost &amp; Resilience Comparison (+ AWS Saudi Arabia Roadmap)</h2>
+        <span class="sec-note">Same architecture priced On-Demand across 4 live Regions in AWS Pricing Calculator</span>
+      </div>
+
+      <table class="bc-table" style="font-size:9.2px;line-height:1.25;margin-bottom:0">
+        <thead>
+          <tr>
+            <th>AWS Region</th>
+            <th class="num">EC2 + EBS</th>
+            <th class="num">RDS Multi-AZ</th>
+            <th class="num">ALB</th>
+            <th class="num">5× IPv4</th>
+            <th class="num">CF+S3+CW+SNS</th>
+            <th class="num">USD / mo</th>
+            <th class="num">AWS SAR / yr</th>
+            <th class="num">Total Saving</th>
+            <th>Decision &amp; Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>US East (N. Virginia)</strong><span class="sub-txt">Sandbox-assigned Region</span></td>
+            <td class="num">$13.54</td><td class="num">$28.44</td><td class="num">$16.45</td><td class="num">$18.25</td><td class="num">$2.59</td>
+            <td class="num"><strong>$79.27</strong></td><td class="num">3,567</td><td class="num">40–48%</td>
+            <td><span class="pill pill-muted">Rejected (Prod)</span> Far from pilgrims; CloudFront alarm lives here, so a Region outage silences it.</td>
+          </tr>
+          <tr>
+            <td><strong>US East (Ohio)</strong><span class="sub-txt">Cheapest valid DR pair</span></td>
+            <td class="num">$13.54</td><td class="num">$28.44</td><td class="num">$16.45</td><td class="num">$18.25</td><td class="num">$2.59</td>
+            <td class="num"><strong>$79.27</strong></td><td class="num">3,567</td><td class="num">40–48%</td>
+            <td><span class="pill pill-muted">Runner-Up</span> Cheapest Region with working DR (to Virginia), but high latency to KSA/Egypt/Turkey.</td>
+          </tr>
+          <tr>
+            <td><strong>Middle East (Bahrain)</strong><span class="sub-txt">$0.63/mo cheaper than UAE</span></td>
+            <td class="num">$16.17</td><td class="num">$33.84</td><td class="num">$20.27</td><td class="num">$18.25</td><td class="num">$2.72</td>
+            <td class="num"><strong>$91.25</strong></td><td class="num">4,106</td><td class="num">34–41%</td>
+            <td><span class="pill pill-bad">Rejected</span> <strong>RDS cross-Region backup replication is unsupported</strong> from Bahrain — breaks DR.</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>Middle East (UAE)</strong><span class="sub-txt"><code>me-central-1</code> + Frankfurt DR</span></td>
+            <td class="num">$16.44</td><td class="num">$33.84</td><td class="num">$20.63</td><td class="num">$18.25</td><td class="num">$2.72</td>
+            <td class="num"><strong>$91.88</strong><span class="sub-txt">$92.51 w/ DR</span></td><td class="num"><strong>4,135</strong><span class="sub-txt">4,163 w/ DR</span></td><td class="num"><strong>33–40%</strong></td>
+            <td><span class="pill pill-ok">Chosen</span> Closest live Region with working Frankfurt DR (+$12.61/mo vs. US East = SAR 568/yr).</td>
+          </tr>
+          <tr class="hl-gold">
+            <td><strong>AWS Saudi Arabia</strong><span class="sub-txt">Planned <code>me-central-2</code> (3 AZs)</span></td>
+            <td class="num">TBD</td><td class="num">TBD</td><td class="num">TBD</td><td class="num">TBD</td><td class="num">TBD</td>
+            <td class="num">TBD</td><td class="num">TBD</td><td class="num">TBD</td>
+            <td><span class="pill pill-warn">Next Step</span> Scheduled Dec 2026 (not yet GA). Target home for full in-Kingdom PDPL residency.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== PAGE 3: START, THEN COMMIT PLAN & SENSITIVITY ==================== -->
+    <section class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sec-num">04</span> Pricing Options &amp; "Start, Then Commit" Financial Strategy</h2>
+        <span class="sec-note">Comparing 4 UAE payment plans for the always-on base ($91.88/mo excl. $0.63 DR)</span>
+      </div>
+
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Payment Plan (UAE Always-On Base)</th>
+            <th class="num">Upfront Cash</th>
+            <th class="num">Then Monthly</th>
+            <th class="num">Effective Avg/mo</th>
+            <th class="num">Total Locked In</th>
+            <th class="num">AWS SAR / yr</th>
+            <th class="num">Annual Saving</th>
+            <th>Our Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>1. On-Demand (Paid as used)</strong><span class="sub-txt">Zero commitment; stop or resize any day</span></td>
+            <td class="num">$0</td><td class="num">$91.88</td><td class="num"><strong>$91.88</strong></td><td class="num">$0</td><td class="num">4,135</td><td class="num">—</td>
+            <td><span class="pill pill-ok">Start Here (Mo 1–3)</span> Measure real Ramadan load first.</td>
+          </tr>
+          <tr class="hl-gold">
+            <td><strong>2. 1-Year, No Upfront</strong><span class="sub-txt">Compute Savings Plan + 1-yr RDS RI</span></td>
+            <td class="num">$0</td><td class="num">$81.51</td><td class="num"><strong>$81.51</strong></td><td class="num">$387 (SAR 1,452)</td><td class="num"><strong>3,668</strong></td><td class="num"><strong>SAR 467 (11%)</strong></td>
+            <td><span class="pill pill-gold">Commit After Trial</span> Zero upfront cash; keeps EC2 family flexibility.</td>
+          </tr>
+          <tr>
+            <td><strong>3. 1-Year, Database Upfront</strong><span class="sub-txt">EC2 Instance SP + RDS All Upfront ($226)</span></td>
+            <td class="num">$226 (SAR 848)</td><td class="num">$58.59</td><td class="num"><strong>$77.42</strong></td><td class="num">$338 (SAR 1,268)</td><td class="num">3,484</td><td class="num">SAR 651 (16%)</td>
+            <td><span class="pill pill-muted">Optional Upgrade</span> Best 1-yr discount once Abu Khalid confirms cash flow.</td>
+          </tr>
+          <tr>
+            <td><strong>4. 3-Year, Database Upfront</strong><span class="sub-txt">EC2 Instance SP + 3-yr RDS All Upfront ($479)</span></td>
+            <td class="num">$479 (SAR 1,796)</td><td class="num">$55.67</td><td class="num"><strong>$68.98</strong></td><td class="num">$710 (SAR 2,663)</td><td class="num">3,104</td><td class="num">SAR 1,030 (25%)</td>
+            <td><span class="pill pill-muted">Not Recommended Now</span> Locks SAR 2,663 before AWS Saudi Region opens.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="stat-strip" style="margin-bottom:12px">
+        <div class="stat-box">
+          <div class="k">Why Total Discount Caps at 11–25%</div>
+          <div class="v">$41.60 / mo Fixed</div>
+          <div class="d">ALB ($20.63), 5× IPv4 ($18.25), CloudFront ($1.45), CloudWatch ($1.23), S3 &amp; SNS cannot be discounted by Savings Plans; only the $42.63 compute/DB base can.</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Cost of Waiting 3 Months (Through Ramadan)</div>
+          <div class="v">At Most SAR 117 ($31)</div>
+          <div class="d">Running On-Demand for 3 months costs just $31 extra vs. 1-yr No Upfront — while protecting Abu Khalid from locking $387 (SAR 1,452) on day one.</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Price of EC2 Family Flexibility</div>
+          <div class="v">$2.92 / mo ($35 / yr)</div>
+          <div class="d">Compute SP ($12.26/mo) vs. Instance SP ($9.34/mo). Lets Dar Al-Oud switch freely between <code>t4g</code> and <code>t3</code> (or migrate Regions) until Saudi GA.</div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sec-num">05</span> Wait-Before-Committing Sensitivity Model (1 to 12 Months On-Demand Trial)</h2>
+        <span class="sec-note">Exact asymmetric risk/reward math from our financial model — why 1–3 months is the sweet spot</span>
+      </div>
+
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>On-Demand Trial Window</th>
+            <th>1-Yr No Upfront ($81.51/mo)<span class="sub-txt" style="color:#CBD5E1">Extra if stays / Saved if stops early</span></th>
+            <th>1-Yr DB Upfront ($77.42 eff.)<span class="sub-txt" style="color:#CBD5E1">Extra if stays / Saved if stops early</span></th>
+            <th>3-Yr DB Upfront ($68.98 eff.)<span class="sub-txt" style="color:#CBD5E1">Extra if stays / Saved if stops early</span></th>
+            <th>Financial Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1 month</strong></td>
+            <td>+$10 (SAR 39) &nbsp;/&nbsp; <strong>saves $344 (SAR 1,292)</strong></td>
+            <td>+$14 (SAR 54) &nbsp;/&nbsp; <strong>saves $295 (SAR 1,108)</strong></td>
+            <td>+$23 (SAR 86) &nbsp;/&nbsp; <strong>saves $667 (SAR 2,503)</strong></td>
+            <td>Too short to observe Ramadan traffic peak.</td>
+          </tr>
+          <tr>
+            <td><strong>2 months</strong></td>
+            <td>+$21 (SAR 78) &nbsp;/&nbsp; <strong>saves $302 (SAR 1,132)</strong></td>
+            <td>+$29 (SAR 108) &nbsp;/&nbsp; <strong>saves $253 (SAR 948)</strong></td>
+            <td>+$46 (SAR 172) &nbsp;/&nbsp; <strong>saves $625 (SAR 2,343)</strong></td>
+            <td>Strong low-risk validation window.</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>3 months (Ramadan)</strong></td>
+            <td><strong>+$31 (SAR 117)</strong> &nbsp;/&nbsp; <strong>saves $259 (SAR 972)</strong></td>
+            <td><strong>+$43 (SAR 163)</strong> &nbsp;/&nbsp; <strong>saves $210 (SAR 788)</strong></td>
+            <td>+$69 (SAR 258) &nbsp;/&nbsp; <strong>saves $582 (SAR 2,183)</strong></td>
+            <td><span class="pill pill-ok">Optimal Sweet Spot</span> 8:1 downside protection through Ramadan.</td>
+          </tr>
+          <tr>
+            <td><strong>6 months</strong></td>
+            <td>+$62 (SAR 233) &nbsp;/&nbsp; saves $131 (SAR 493)</td>
+            <td>+$87 (SAR 325) &nbsp;/&nbsp; saves $82 (SAR 309)</td>
+            <td>+$137 (SAR 515) &nbsp;/&nbsp; saves $454 (SAR 1,704)</td>
+            <td>Half of year-one savings forgone if staying.</td>
+          </tr>
+          <tr>
+            <td><strong>9 months</strong></td>
+            <td>+$93 (SAR 350) &nbsp;/&nbsp; saves $3 (SAR 13) <em>(break-even)</em></td>
+            <td>+$130 (SAR 488) &nbsp;/&nbsp; loses $46</td>
+            <td>+$206 (SAR 773) &nbsp;/&nbsp; saves $326 (SAR 1,224)</td>
+            <td>Break-even point for 1-yr No Upfront.</td>
+          </tr>
+          <tr>
+            <td><strong>12 months</strong></td>
+            <td>+$124 (SAR 467) &nbsp;/&nbsp; loses $124</td>
+            <td>+$174 (SAR 651) &nbsp;/&nbsp; loses $173</td>
+            <td>+$275 (SAR 1,030) &nbsp;/&nbsp; saves $199 (SAR 745)</td>
+            <td>Waiting a full year forfeits the entire 1-yr discount.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== PAGE 4: WHAT-IF SCENARIOS & LIVE COST PROOFS ==================== -->
+    <section class="section page-break">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="sec-num">06</span> Architectural Cost Trade-Offs &amp; What-If Scenarios</h2>
+        <span class="sec-note">Every alternative we priced and why we kept, upgraded, or rejected it</span>
+      </div>
+
+      <table class="bc-table">
+        <thead>
+          <tr>
+            <th>Scenario / Architectural Alternative</th>
+            <th class="num">Monthly Delta / Total</th>
+            <th class="num">SAR / yr Impact</th>
+            <th>Status</th>
+            <th>Engineering &amp; Business Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hl">
+            <td><strong>Baseline Production (UAE, 2× t4g.micro + Multi-AZ RDS)</strong></td>
+            <td class="num"><strong>$91.88 / mo</strong></td>
+            <td class="num">4,135</td>
+            <td><span class="pill pill-ok">Baseline</span></td>
+            <td>Zero single point of failure, 3-AZ VPC, private encrypted MySQL 8.4.</td>
+          </tr>
+          <tr class="hl">
+            <td><strong>Disaster Recovery B — Cross-Region Copies (Frankfurt)</strong></td>
+            <td class="num"><strong>+$0.63 / mo</strong></td>
+            <td class="num">+28</td>
+            <td><span class="pill pill-ok">Chosen</span></td>
+            <td>S3 CRR + replicated RDS backups + 4-hr written rebuild runbook (<code>docs/dr-runbook.md</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Disaster Recovery C — Live Standby DB in Frankfurt</strong></td>
+            <td class="num">+$16.73 / mo</td>
+            <td class="num">+753</td>
+            <td><span class="pill pill-muted">Offered Upgrade</span></td>
+            <td>$12.06/mo on 1-yr RI (SAR 543/yr); pays yearly to save ~2 hrs in a rare Region failure.</td>
+          </tr>
+          <tr>
+            <td><strong>5-Server Worst-Case Ceiling (All 5 Max Servers 24/7)</strong></td>
+            <td class="num">$128.12 / mo</td>
+            <td class="num">5,765 if all yr</td>
+            <td><span class="pill pill-warn">Budget Ceiling</span></td>
+            <td>Hard ASG max = 5 caps worst-case spend at 32% of the $400/mo ceiling.</td>
+          </tr>
+          <tr>
+            <td><strong>Downsize to <code>t4g.nano</code> (512 MiB RAM)</strong></td>
+            <td class="num">−$7.44 / mo</td>
+            <td class="num">−335</td>
+            <td><span class="pill pill-bad">Ruled Out Live</span></td>
+            <td><strong>Live Phase 2 proof (below):</strong> 3 <code>Procfile</code> processes use <strong>465 MiB</strong> RAM → <code>nano</code> would OOM.</td>
+          </tr>
+          <tr>
+            <td><strong>Fallback to <code>t3.micro</code> (Intel x86 instead of ARM)</strong></td>
+            <td class="num">+$2.92 / mo</td>
+            <td class="num">+131</td>
+            <td><span class="pill pill-muted">Sandbox Fallback</span></td>
+            <td>Documented fallback used in Phase 2 sandbox; identical 1 GiB RAM envelope.</td>
+          </tr>
+          <tr>
+            <td><strong>Private App Subnets with 1 NAT Gateway</strong></td>
+            <td class="num">+$29.43 / mo</td>
+            <td class="num">+1,324</td>
+            <td><span class="pill pill-bad">Rejected</span></td>
+            <td>Adds 32% to monthly bill AND introduces a single-AZ failure point for booting servers.</td>
+          </tr>
+          <tr>
+            <td><strong>Private App Subnets with 3 NAT Gateways (HA)</strong></td>
+            <td class="num">+$95.13 / mo</td>
+            <td class="num">+4,281</td>
+            <td><span class="pill pill-bad">Rejected</span></td>
+            <td>Costs more than the entire store combined! 0-NAT VPC + locked SGs achieve defense-in-depth for $0.</td>
+          </tr>
+          <tr>
+            <td><strong>CloudFront Free Flat-Rate Plan (incl. WAF)</strong></td>
+            <td class="num">−$1.45 / mo</td>
+            <td class="num">−65</td>
+            <td><span class="pill pill-gold">Future Option</span></td>
+            <td>Potential zero-cost CDN + WAF option after validating invalidation behavior in production.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-head" style="margin-top:8px">
+        <h2 class="sec-title"><span class="sec-num">07</span> Live Phase 2 Cost &amp; Right-Sizing Proofs (Verified in AWS)</h2>
+        <span class="sec-note">Production Budget Alerts: $105 (Forecast/Actual ~80%) &amp; $129 (Actual 100%) + 15-min CloudWatch Scaling Alarm</span>
+      </div>
+
+      <div class="proof-grid">
+        <div class="proof-card">
+          <h4>Empirical Right-Sizing Proof — Why We Rejected <code>t4g.nano</code></h4>
+          <div class="proof-img"><img src="evidence-assets/e01_ram_and_pii_block.png" alt="Live RAM 465 MiB used out of 916 MiB"></div>
+          <p><strong>Live <code>free -m</code> on EC2:</strong> All 3 <code>Procfile</code> processes (<code>web</code> + <code>notifier</code> + <code>adviser</code>) consume <strong>465 MiB / 916 MiB</strong> (303 MiB available, 0 swap) — proving 1 GiB <code>t4g.micro</code> is the exact financial floor.</p>
+        </div>
+        <div class="proof-card">
+          <h4>Live AWS Budgets Guardrail ($30/mo Sandbox Cap · $0.00 Used)</h4>
+          <div class="proof-img"><img src="evidence-assets/e14_aws_budgets.png" alt="AWS Budgets $30 cap healthy at $0.00"></div>
+          <p><strong>Zero bill surprises:</strong> Live budget alerts at 20/50/80/100% (<code>Healthy / OK</code>, <code>$0.00</code>). Production alerts Abu Khalid &amp; Khalid at <strong>$105</strong> and <strong>$129</strong>, plus <code>dar-al-oud-scaling-above-2</code> catches runaway servers in <strong>15 min</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <div><strong>Team SAM</strong> · Dar Al-Oud, Always Open — Cloud Migration Business Case (UAE Production + Frankfurt DR)</div>
+      <div>Manara Cloud Computing Hackathon (Al-Madinah) · December 2026</div>
+    </footer>
+  </div>
+</body>
+</html>
